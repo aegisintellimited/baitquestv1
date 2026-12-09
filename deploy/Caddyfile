@@ -1,0 +1,37 @@
+# BaitQuest Reverse Proxy Configuration (Current Environment: Direct IP / Port 8080)
+{$BAITQUEST_DOMAIN::8080} {
+	encode gzip zstd
+
+	# --- Operator/admin isolation on the public cleartext listener ---
+	# These endpoints authenticate with a bearer token. Over plaintext HTTP that
+	# token would be exposed to any network observer, so the public listener
+	# refuses them outright rather than inviting cleartext authentication.
+	# 404 rather than 403 avoids confirming that the endpoints exist.
+	# Operators reach them over a trusted channel: directly on the Docker
+	# network, or via the HTTPS listener once TLS is available.
+	@operator path /api/operator* /api/admin*
+	respond @operator 404
+
+	# Enterprise HTTP Security Headers (active independently of TLS)
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self';"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
+	# Proxy all traffic to internal runtime container
+	reverse_proxy runtime:8000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

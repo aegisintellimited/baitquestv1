@@ -1,0 +1,10 @@
+assets:
+  - id: "executive-impersonation-email"
+    path: "assets/executive-impersonation-email.svg"
+    media_type: "image/svg+xml"
+    sha256: "fdbfd2f36a03b258615ed08b9aeb4c1abc3a4997ac24768fbe6f2ae39651734d"
+    licence: "CC-BY-4.0"
+    source: "BaitQuest Original Content"
+    attribution: "AegisIntel Limited"
+    alt_text: "Urgent executive payment request email from spoofed CFO domain with unverified beneficiary alteration, dual-approval bypass instructions, and AI voice note"
+    decorative: false

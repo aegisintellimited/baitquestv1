@@ -1,0 +1,54 @@
+# Build context exclusions for the BaitQuest runtime image.
+#
+# Without these, `COPY runtime /app/runtime` bakes the local development
+# database (including historical attempt records), ad-hoc backups and stale
+# bytecode into the published image layers. Runtime data must only ever arrive
+# through the `baitquest-data` volume.
+#
+# NOTE: Docker ignore patterns are not implicitly recursive -- a bare
+# `__pycache__/` would only match the repository root -- so nested matches are
+# written explicitly with `**/`.
+
+# Secrets and local configuration
+.env
+.env.*
+**/.env
+!.env.example
+
+# Persistent runtime data, backups and mission snapshots
+runtime/data/
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite
+**/*.sqlite3
+
+# Python bytecode and tooling caches
+**/__pycache__
+**/*.py[cod]
+.venv/
+venv/
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Version control and CI metadata
+.git/
+.github/
+.gitignore
+
+# Build artefacts and packaged missions
+dist/
+build/
+coverage/
+
+# Documentation not required at runtime
+docs/
+*.md
+!runtime/README.md
+
+# Editor and OS cruft
+.DS_Store
+Thumbs.db
+**/*.log

@@ -1,0 +1,10 @@
+assets:
+  - id: "email-autocomplete-error"
+    path: "assets/email-autocomplete-error.svg"
+    media_type: "image/svg+xml"
+    sha256: "a844f6aac2955641d0f7f9ace63ef8e6e9bfbed4fa3097c6c4786859f757e4bd"
+    licence: "CC-BY-4.0"
+    source: "BaitQuest Original Content"
+    attribution: "AegisIntel Limited"
+    alt_text: "Apex Trust Mail sent message displaying unintended external recipient and confidential customer financial statement attachment"
+    decorative: false

@@ -1,0 +1,41 @@
+mission_id: "was-that-really-you"
+mission_version: "1.0.0"
+scoring:
+  max_raw_score: 100
+  normalization: "linear_to_100"
+  unanswered_policy: "zero_for_interaction"
+interactions:
+  identify-fraud-indicators:
+    response_type: "evidence_ids"
+    scoring:
+      mode: "all_required"
+      points: 30
+      required_evidence_ids:
+        - "spoofed-sender-domain"
+        - "unverified-beneficiary-change"
+        - "bypass-approval-directive"
+      partial_credit:
+        enabled: true
+        points_per_required_item: 10
+    feedback:
+      correct: "Accurately spotted. The combination of a lookalike domain (apextrust-finance.com vs. apextrustbank.ng), sudden alteration of vendor beneficiary bank details, and an explicit instruction to bypass dual authorization are classic hallmarks of a Business Email Compromise (BEC) attack."
+      partial: "You spotted some indicators. Ensure you examine the sender domain, the unverified change of beneficiary banking details, and the demand to bypass mandatory approval workflows."
+      incorrect: "Review three critical fraud indicators: the lookalike sender domain (@apextrust-finance.com), the unverified alteration of beneficiary payment details, and the instruction to bypass internal approval controls under secrecy."
+  verify-executive-identity:
+    response_type: "option_id"
+    scoring:
+      mode: "single_correct"
+      points: 35
+      correct_option_id: "independent-corporate-verification"
+    feedback:
+      correct: "Correct. Always independently verify executive payment directives using known, trusted internal corporate directory numbers or in-person confirmation. Never rely on phone numbers, links, or contact details provided within the suspicious message itself. Generative AI voice cloning makes audio voice notes and phone calls trivial to fake; vocal familiarity alone does not establish identity."
+      incorrect: "Incorrect. Never verify a request using phone numbers or contacts supplied within the message itself, as those route directly to the fraudsters. Replying to a lookalike email reaches the attacker. Furthermore, modern AI voice synthesis tools can clone an executive's voice with alarming fidelity from public speeches or media clips, so vocal familiarity cannot substitute for out-of-band verification via corporate directory channels."
+  respond-to-payment-request:
+    response_type: "option_id"
+    scoring:
+      mode: "single_correct"
+      points: 35
+      correct_option_id: "withhold-and-report-incident"
+    feedback:
+      correct: "Correct. Executive authority never overrides established financial controls. All requests to alter vendor banking details require out-of-band callback to the vendor's verified contact on file, dual-signoff authorization, and prompt incident reporting to Information Security and Fraud Prevention to blacklist the fraudulent domain and freeze illicit beneficiary accounts across banking rails."
+      incorrect: "Incorrect. Never execute payments or partial advances when beneficiary alterations have not been independently validated through established four-eyes dual control procedures. Executive urgency cannot override mandatory financial controls. Releasing funds to unverified accounts exposes the institution to irreversible loss. The transaction must be held and immediately escalated to Information Security and Fraud Prevention."

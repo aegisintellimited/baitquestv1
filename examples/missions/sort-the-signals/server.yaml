@@ -1,0 +1,19 @@
+mission_id: "sort-the-signals"
+mission_version: "1.0.0"
+scoring:
+  max_raw_score: 100
+  normalization: "linear_to_100"
+  unanswered_policy: "zero_for_interaction"
+interactions:
+  classify-message-cards:
+    response_type: "item_zone_map"
+    scoring:
+      mode: "per_item_correct_placement"
+      points_per_item: 50
+      expected_placements:
+        message-a: "suspicious"
+        message-b: "routine"
+    feedback:
+      all_correct: "Correct. Urgent pressure and a link-driven request are warning signs; a routine statement notice should be checked in the official app."
+      partial: "One placement needs another look. Focus on urgency, pressure and whether the message pushes you to use its own link."
+      incorrect: "Review both messages. Do not trust a message simply because it mentions your account."

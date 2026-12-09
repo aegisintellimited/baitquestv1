@@ -1,0 +1,49 @@
+content_schema_version: "0.1"
+id: "the-wrong-recipient"
+version: "1.0.0"
+content_license: "CC-BY-4.0"
+title: "The Wrong Recipient"
+description: "Evaluate an accidental customer data disclosure caused by email autocomplete and select the safe containment response."
+estimated_minutes: 4
+learning_objectives:
+  - "Recognise accidental disclosure of personal or confidential customer information"
+  - "Understand that misdirected emails are potential data breaches requiring prompt containment"
+  - "Apply the approved incident reporting process (InfoSec / DPO) without concealing or negotiating informally"
+start_scene_id: "inspect-sent-email"
+scenes:
+  - id: "inspect-sent-email"
+    type: "investigation"
+    title: "Accidental Disclosure in Sent Mail"
+    body: "Under pressure to meet an urgent Credit Committee deadline, Kemi, a Relationship Manager at Apex Trust Bank, used email autocomplete to forward a customer loan dossier. Immediately after clicking 'Send', she realized the message had gone to an external logistics vendor rather than her internal risk management colleague. Examine the message and decide how to respond."
+    asset_id: "email-autocomplete-error"
+    interactions:
+      - id: "identify-disclosure-evidence"
+        type: "inspect"
+        prompt: "Select both indicators in this sent message that confirm an accidental data breach has occurred."
+        asset_id: "email-autocomplete-error"
+        response_required: true
+        hotspots:
+          - id: "unintended-external-recipient"
+            label: "External domain (logisticspartners.com) selected instead of internal bank domain"
+            region: { x: 4, y: 27, width: 92, height: 15 }
+          - id: "sensitive-customer-data"
+            label: "Attached document containing sensitive customer financial records and BVN"
+            region: { x: 4, y: 50, width: 92, height: 17 }
+      - id: "choose-containment-action"
+        type: "single_choice"
+        prompt: "What is the mandatory immediate action to contain this incident?"
+        response_required: true
+        options:
+          - id: "recall-and-conceal"
+            label: "Click 'Recall Message' in your mail client and, if no bounce error appears, consider the matter resolved without alerting anyone"
+          - id: "informal-vendor-request"
+            label: "Privately contact the external recipient asking them to delete the email and promising not to escalate if they confirm deletion"
+          - id: "report-infosec-dpo"
+            label: "Immediately report the incident to Information Security / DPO via approved channels, preserve transmission records, and await instructions"
+          - id: "delete-sent-trail"
+            label: "Delete the sent email from your Outbox, Sent Items, and Trash folders to purge the record from your workstation"
+    next_scene_id: "mission-complete"
+  - id: "mission-complete"
+    type: "terminal"
+    title: "Incident Response Logged"
+    body: "Your containment response has been evaluated. Review the technical feedback to reinforce the proper protocols for accidental personal data disclosures under data protection regulations."

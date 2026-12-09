@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BaitQuest Admin</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --border: #dee2e6;
+    --text: #212529;
+    --text-muted: #6c757d;
+    --primary: #0d6efd;
+    --primary-hover: #0b5ed7;
+    --danger: #dc3545;
+    --success: #198754;
+    --warning: #ffc107;
+    --badge-active: #d1e7dd;
+    --badge-active-text: #0a3622;
+    --badge-inactive: #e2e3e5;
+    --badge-inactive-text: #41464b;
+    --badge-excluded: #f8d7da;
+    --badge-excluded-text: #842029;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1d20;
+      --surface: #212529;
+      --border: #373b3e;
+      --text: #dee2e6;
+      --text-muted: #adb5bd;
+      --primary: #6ea8fe;
+      --primary-hover: #9ec5fe;
+      --danger: #ea868f;
+      --success: #75b798;
+      --badge-active: #0a3622;
+      --badge-active-text: #75b798;
+      --badge-inactive: #41464b;
+      --badge-inactive-text: #adb5bd;
+      --badge-excluded: #842029;
+      --badge-excluded-text: #ea868f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1d20;
+    --surface: #212529;
+    --border: #373b3e;
+    --text: #dee2e6;
+    --text-muted: #adb5bd;
+    --primary: #6ea8fe;
+    --primary-hover: #9ec5fe;
+    --danger: #ea868f;
+    --success: #75b798;
+    --badge-active: #0a3622;
+    --badge-active-text: #75b798;
+    --badge-inactive: #41464b;
+    --badge-inactive-text: #adb5bd;
+    --badge-excluded: #842029;
+    --badge-excluded-text: #ea868f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+  header h1 { font-size: 1.25rem; font-weight: 600; }
+  header .spacer { flex: 1; }
+  .api-key-wrap { display: flex; gap: 0.5rem; align-items: center; }
+  .api-key-wrap label { font-size: 0.85rem; color: var(--text-muted); }
+  .api-key-wrap input { font-size: 0.85rem; padding: 0.3rem 0.6rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); width: 260px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+  section { margin-bottom: 2.5rem; }
+  h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+  h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; }
+  .form-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 180px; }
+  label { font-size: 0.85rem; color: var(--text-muted); }
+  input, select, textarea { padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.9rem; background: var(--bg); color: var(--text); }
+  textarea { resize: vertical; min-height: 60px; }
+  button { padding: 0.4rem 1rem; border: none; border-radius: 4px; font-size: 0.9rem; cursor: pointer; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-sm { padding: 0.2rem 0.6rem; font-size: 0.8rem; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #212529; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: var(--bg); }
+  .actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+  .msg { font-size: 0.85rem; margin-top: 0.5rem; padding: 0.4rem 0.75rem; border-radius: 4px; }
+  .msg-ok { background: #d1e7dd; color: #0a3622; }
+  .msg-err { background: #f8d7da; color: #842029; }
+  .filters { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filters input, .filters select { max-width: 200px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 2px solid var(--border); color: var(--text-muted); font-weight: 600; }
+  td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 3px; font-size: 0.78rem; font-weight: 600; }
+  .badge-active { background: var(--badge-active); color: var(--badge-active-text); }
+  .badge-inactive { background: var(--badge-inactive); color: var(--badge-inactive-text); }
+  .badge-excluded { background: var(--badge-excluded); color: var(--badge-excluded-text); }
+  .badge-draft { background: #e2e3e5; color: #41464b; }
+  .badge-scheduled { background: #cff4fc; color: #055160; }
+  .badge-paused { background: #fff3cd; color: #664d03; }
+  .badge-completed { background: #d1e7dd; color: #0a3622; }
+  .badge-archived { background: #dee2e6; color: #495057; }
+  .pagination { display: flex; gap: 0.5rem; margin-top: 1rem; align-items: center; font-size: 0.875rem; }
+  .pagination button { padding: 0.3rem 0.75rem; }
+  .pagination .page-info { color: var(--text-muted); }
+  .upload-area { border: 2px dashed var(--border); border-radius: 8px; padding: 2rem; text-align: center; cursor: pointer; }
+  .upload-area:hover { border-color: var(--primary); }
+  .import-result { margin-top: 1rem; font-size: 0.875rem; }
+  .import-result .stats { display: flex; gap: 1.5rem; margin-bottom: 0.5rem; }
+  .stat-item { display: flex; flex-direction: column; align-items: center; }
+  .stat-num { font-size: 1.5rem; font-weight: 700; }
+  .stat-label { color: var(--text-muted); font-size: 0.8rem; }
+  .error-list { max-height: 200px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.5rem; }
+  .error-list li { color: var(--danger); list-style: none; padding: 0.2rem 0; font-size: 0.8rem; }
+  .hidden { display: none; }
+  #add-form { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .overflow-x { overflow-x: auto; }
+  /* Campaign / Analytics styles */
+  .tabs { display: flex; gap: 0.25rem; border-bottom: 2px solid var(--border); margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .tab-btn { background: transparent; border: none; padding: 0.5rem 1rem; font-size: 0.875rem; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem 1rem; text-align: center; }
+  .stat-card .num { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+  .stat-card .lbl { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+  .export-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .camp-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .camp-header h3 { margin-bottom: 0; font-size: 1rem; }
+  .lifecycle-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .sub-form { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+  .detail-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BaitQuest Admin</h1>
+  <div class="spacer"></div>
+  <div class="api-key-wrap">
+    <label for="api-key">Operator Key</label>
+    <input type="password" id="api-key" placeholder="Enter operator key…" autocomplete="off">
+  </div>
+</header>
+<main>
+
+  <!-- Organisation Section -->
+  <section id="org-section">
+    <h2>Organisation Profile</h2>
+    <div class="card">
+      <div id="org-view" class="hidden"></div>
+      <div id="org-form">
+        <div class="form-row">
+          <div class="form-group"><label>Name *</label><input id="org-name" type="text" placeholder="Acme Corp"></div>
+          <div class="form-group"><label>Timezone</label><input id="org-tz" type="text" value="UTC" placeholder="UTC"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Domain Whitelist</label><input id="org-domain" type="text" placeholder="acme.com, acme.org"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Compliance Notes</label><textarea id="org-notes" placeholder="Optional notes…"></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="saveOrg()">Save Organisation</button>
+        </div>
+      </div>
+      <div id="org-msg"></div>
+    </div>
+  </section>
+
+  <!-- Participants Section -->
+  <section>
+    <h2>Participants</h2>
+    <div class="card">
+      <div class="filters">
+        <input id="search" type="text" placeholder="Search…" oninput="debounceLoad()">
+        <select id="filter-status" onchange="loadParticipants()">
+          <option value="">All statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="excluded">Excluded</option>
+        </select>
+        <button class="btn-primary btn-sm" onclick="toggleAddForm()">+ Add Participant</button>
+      </div>
+
+      <div id="add-form" class="hidden">
+        <div class="form-row">
+          <div class="form-group"><label>External ID *</label><input id="p-extid" type="text"></div>
+          <div class="form-group"><label>Full Name</label><input id="p-name" type="text"></div>
+          <div class="form-group"><label>Display Alias</label><input id="p-alias" type="text"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Department</label><input id="p-dept" type="text"></div>
+          <div class="form-group"><label>Business Unit</label><input id="p-bu" type="text"></div>
+          <div class="form-group"><label>Status</label>
+            <select id="p-status">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="excluded">Excluded</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="addParticipant()">Create</button>
+          <button onclick="toggleAddForm()">Cancel</button>
+        </div>
+        <div id="add-msg"></div>
+      </div>
+
+      <div class="overflow-x">
+        <table id="participants-table">
+          <thead>
+            <tr>
+              <th>External ID</th>
+              <th>Name</th>
+              <th>Alias</th>
+              <th>Department</th>
+              <th>BU</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="participants-body">
+            <tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button onclick="prevPage()">&#8592;</button>
+        <span class="page-info" id="page-info">Page 1</span>
+        <button onclick="nextPage()">&#8594;</button>
+      </div>
+      <div id="list-msg"></div>
+    </div>
+  </section>
+
+  <!-- CSV Import Section -->
+  <section>
+    <h2>CSV Import</h2>
+    <div class="card">
+      <p style="margin-bottom:1rem;font-size:0.875rem;color:var(--text-muted)">
+        Upload a CSV to bulk-create participants.
+        <a id="template-link" href="#" onclick="downloadTemplate(event)" style="color:var(--primary)">Download template</a>
+      </p>
+      <div class="upload-area" id="upload-area" onclick="document.getElementById('csv-file').click()">
+        <input type="file" id="csv-file" accept=".csv" class="hidden" onchange="handleFileSelect(event)">
+        <div id="upload-label">Click to select a CSV file</div>
+      </div>
+      <div class="form-row" style="margin-top:0.75rem;align-items:center;gap:1rem">
+        <div class="form-group" style="flex:0;min-width:220px">
+          <label for="import-mode">Import mode</label>
+          <select id="import-mode">
+            <option value="skip_existing" selected>Skip existing (safe default)</option>
+            <option value="upsert">Update existing (overwrite)</option>
+          </select>
+        </div>
+        <div style="padding-top:1.25rem">
+          <button class="btn-primary" onclick="importCsv()" id="import-btn" disabled>Import</button>
+        </div>
+      </div>
+      <div id="import-result" class="import-result hidden"></div>
+    </div>
+  </section>
+
+  <!-- Campaigns Section -->
+  <section id="campaigns-section">
+    <h2>Campaigns</h2>
+
+    <!-- Campaign list card -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem">
+        <div class="filters" style="margin-bottom:0">
+          <select id="camp-status-filter" onchange="_campPage=1;loadCampaigns()">
+            <option value="">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="completed">Completed</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <button class="btn-primary btn-sm" onclick="toggleCreateCampForm()">+ New Campaign</button>
+      </div>
+
+      <!-- Create form -->
+      <div id="create-camp-form" class="hidden sub-form">
+        <h3>New Campaign</h3>
+        <div class="form-row">
+          <div class="form-group"><label>Name *</label><input id="cc-name" type="text" placeholder="Q1 Security Awareness"></div>
+          <div class="form-group"><label>Internal Ref</label><input id="cc-ref" type="text" placeholder="SAW-2026-Q1"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:2"><label>Description</label><textarea id="cc-desc" placeholder="Optional description…" style="min-height:44px"></textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Timezone</label><input id="cc-tz" type="text" value="UTC" placeholder="UTC"></div>
+          <div class="form-group"><label>Release Weekday</label>
+            <select id="cc-weekday">
+              <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+              <option value="3" selected>Thursday</option><option value="4">Friday</option>
+              <option value="5">Saturday</option><option value="6">Sunday</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Release Hour (0–23)</label><input id="cc-hour" type="number" min="0" max="23" value="18"></div>
+          <div class="form-group"><label>Release Minute</label>
+            <select id="cc-minute">
+              <option value="0" selected>:00</option><option value="15">:15</option>
+              <option value="30">:30</option><option value="45">:45</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Start Date (YYYY-MM-DD)</label><input id="cc-start" type="date"></div>
+          <div class="form-group"><label>End Date (YYYY-MM-DD)</label><input id="cc-end" type="date"></div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="createCampaign()">Create Campaign</button>
+          <button class="btn-outline" onclick="toggleCreateCampForm()">Cancel</button>
+        </div>
+        <div id="create-camp-msg"></div>
+      </div>
+
+      <!-- Campaign table -->
+      <div class="overflow-x">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Internal Ref</th><th>Status</th><th>Start</th><th>End</th><th>Timezone</th><th></th></tr>
+          </thead>
+          <tbody id="campaigns-body">
+            <tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button onclick="_campPage--;loadCampaigns()" id="camp-prev">&#8592;</button>
+        <span class="page-info" id="camp-page-info">Page 1</span>
+        <button onclick="_campPage++;loadCampaigns()" id="camp-next">&#8594;</button>
+      </div>
+    </div>
+
+    <!-- Campaign detail panel -->
+    <div id="camp-detail" class="detail-card hidden">
+      <div class="camp-header">
+        <button class="btn-outline btn-sm" onclick="closeCampDetail()">&#8592; Back</button>
+        <h3 id="camp-detail-name">Campaign</h3>
+        <span id="camp-detail-badge" class="badge"></span>
+        <div style="flex:1"></div>
+        <div class="lifecycle-btns" id="lifecycle-btns"></div>
+      </div>
+      <div id="camp-detail-msg"></div>
+
+      <div class="tabs" id="camp-tabs">
+        <button class="tab-btn active" onclick="showCampTab('settings')">Settings</button>
+        <button class="tab-btn" onclick="showCampTab('participants')">Participants</button>
+        <button class="tab-btn" onclick="showCampTab('missions')">Missions</button>
+        <button class="tab-btn" onclick="showCampTab('assignments')">Assignments</button>
+        <button class="tab-btn" onclick="showCampTab('analytics')">Analytics</button>
+      </div>
+
+      <!-- Settings tab -->
+      <div id="camp-tab-settings" class="tab-panel active">
+        <div class="form-row">
+          <div class="form-group"><label>Name *</label><input id="cs-name" type="text"></div>
+          <div class="form-group"><label>Internal Ref</label><input id="cs-ref" type="text"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex:2"><label>Description</label><textarea id="cs-desc" style="min-height:44px"></textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Timezone</label><input id="cs-tz" type="text"></div>
+          <div class="form-group"><label>Release Weekday</label>
+            <select id="cs-weekday">
+              <option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option>
+              <option value="3">Thursday</option><option value="4">Friday</option>
+              <option value="5">Saturday</option><option value="6">Sunday</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Release Hour (0–23)</label><input id="cs-hour" type="number" min="0" max="23"></div>
+          <div class="form-group"><label>Release Minute</label>
+            <select id="cs-minute">
+              <option value="0">:00</option><option value="15">:15</option>
+              <option value="30">:30</option><option value="45">:45</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Start Date</label><input id="cs-start" type="date"></div>
+          <div class="form-group"><label>End Date</label><input id="cs-end" type="date"></div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="saveCampaignSettings()">Save Settings</button>
+        </div>
+        <div id="cs-msg"></div>
+      </div>
+
+      <!-- Participants tab -->
+      <div id="camp-tab-participants" class="tab-panel">
+        <div class="sub-form" style="margin-bottom:1rem">
+          <h3>Add Participants</h3>
+          <div class="form-row" style="align-items:flex-end">
+            <div class="form-group"><label>By Participant ID</label><input id="cp-pid" type="text" placeholder="participant_id"></div>
+            <div style="padding-bottom:2px"><button class="btn-primary btn-sm" onclick="addCampParticipantById()">Add</button></div>
+          </div>
+          <div class="form-row" style="align-items:flex-end;margin-top:0.5rem">
+            <div class="form-group"><label>By Department (bulk)</label><input id="cp-dept" type="text" placeholder="Engineering"></div>
+            <div style="padding-bottom:2px"><button class="btn-outline btn-sm" onclick="addCampParticipantByDept()">Add Dept</button></div>
+            <div class="form-group"><label>By Business Unit (bulk)</label><input id="cp-bu" type="text" placeholder="EMEA"></div>
+            <div style="padding-bottom:2px"><button class="btn-outline btn-sm" onclick="addCampParticipantByBU()">Add BU</button></div>
+          </div>
+          <div id="cp-msg"></div>
+        </div>
+        <h3>Enrolled Participants</h3>
+        <div class="overflow-x">
+          <table>
+            <thead><tr><th>External ID</th><th>Name</th><th>Department</th><th>BU</th><th>Status</th><th></th></tr></thead>
+            <tbody id="camp-participants-body"><tr><td colspan="6" style="text-align:center;color:var(--text-muted)">–</td></tr></tbody>
+          </table>
+        </div>
+        <div id="cp-list-msg"></div>
+      </div>
+
+      <!-- Missions tab -->
+      <div id="camp-tab-missions" class="tab-panel">
+        <div class="sub-form" style="margin-bottom:1rem">
+          <h3>Add Mission</h3>
+          <div class="form-row" style="align-items:flex-end">
+            <div class="form-group"><label>Mission ID *</label><input id="cm-id" type="text" placeholder="phishing-awareness-v2"></div>
+            <div class="form-group"><label>Version *</label><input id="cm-ver" type="text" placeholder="1.0.0"></div>
+            <div class="form-group"><label>Position (optional)</label><input id="cm-pos" type="number" min="1" placeholder="auto"></div>
+            <div style="padding-bottom:2px"><button class="btn-primary btn-sm" onclick="addCampMission()">Add</button></div>
+          </div>
+          <div id="cm-msg"></div>
+        </div>
+        <h3>Assigned Missions</h3>
+        <div class="overflow-x">
+          <table>
+            <thead><tr><th>#</th><th>Mission ID</th><th>Version</th><th>Campaign Mission ID</th><th></th></tr></thead>
+            <tbody id="camp-missions-body"><tr><td colspan="5" style="text-align:center;color:var(--text-muted)">–</td></tr></tbody>
+          </table>
+        </div>
+        <div id="cm-list-msg"></div>
+      </div>
+
+      <!-- Assignments tab -->
+      <div id="camp-tab-assignments" class="tab-panel">
+        <div style="margin-bottom:1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+          <button class="btn-primary btn-sm" onclick="generateAssignments()">Generate Assignments</button>
+          <span style="font-size:0.85rem;color:var(--text-muted)">Idempotent — safe to run multiple times.</span>
+        </div>
+        <div id="gen-assign-msg"></div>
+        <div class="overflow-x">
+          <table>
+            <thead><tr><th>Participant</th><th>Mission</th><th>Position</th><th>Status</th><th>Scheduled</th><th>Released</th><th>Completed</th></tr></thead>
+            <tbody id="camp-assignments-body"><tr><td colspan="7" style="text-align:center;color:var(--text-muted)">–</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button onclick="_assignPage--;loadCampAssignments()">&#8592;</button>
+          <span class="page-info" id="assign-page-info">Page 1</span>
+          <button onclick="_assignPage++;loadCampAssignments()">&#8594;</button>
+        </div>
+      </div>
+
+      <!-- Analytics tab -->
+      <div id="camp-tab-analytics" class="tab-panel">
+        <div class="tabs" id="analytics-tabs" style="border-bottom-width:1px">
+          <button class="tab-btn active" onclick="showAnalyticsTab('summary')">Summary</button>
+          <button class="tab-btn" onclick="showAnalyticsTab('missions')">Missions</button>
+          <button class="tab-btn" onclick="showAnalyticsTab('departments')">Departments</button>
+          <button class="tab-btn" onclick="showAnalyticsTab('business-units')">Business Units</button>
+          <button class="tab-btn" onclick="showAnalyticsTab('participants')">Participants</button>
+        </div>
+
+        <!-- Summary -->
+        <div id="analytics-tab-summary" class="tab-panel active">
+          <div id="analytics-summary-body"><p style="color:var(--text-muted);font-size:0.875rem">Click Refresh to load.</p></div>
+          <div class="actions"><button class="btn-outline btn-sm" onclick="loadAnalyticsSummary()">Refresh</button></div>
+        </div>
+
+        <!-- Missions analytics -->
+        <div id="analytics-tab-missions" class="tab-panel">
+          <div class="overflow-x">
+            <table>
+              <thead><tr><th>#</th><th>Mission ID</th><th>Version</th><th>Assigned</th><th>Started</th><th>Completed</th><th>Participation %</th><th>Completion %</th><th>Avg Score</th></tr></thead>
+              <tbody id="analytics-missions-body"><tr><td colspan="9" style="text-align:center;color:var(--text-muted)">–</td></tr></tbody>
+            </table>
+          </div>
+          <div class="actions"><button class="btn-outline btn-sm" onclick="loadAnalyticsMissions()">Refresh</button></div>
+        </div>
+
+        <!-- Departments analytics -->
+        <div id="analytics-tab-departments" class="tab-panel">
+          <div class="overflow-x">
+            <table>
+              <thead><tr><th>Department</th><th>Assigned</th><th>Participating</th><th>Participation %</th><th>Completed</th><th>Completion %</th><th>Avg Score</th></tr></thead>
+              <tbody id="analytics-depts-body"><tr><td colspan="7" style="text-align:center;color:var(--text-muted)">–</td></tr></tbody>
+            </table>
+          </div>
+          <div class="actions"><button class="btn-outline btn-sm" onclick="loadAnalyticsDepts()">Refresh</button></div>
+        </div>
+
+        <!-- Business Units analytics -->
+        <div id="analytics-tab-business-units" class="tab-panel">
+          <div class="overflow-x">
+            <table>
+              <thead><tr><th>Business Unit</th><th>Assigned</th><th>Participating</th><th>Participation %</th><th>Completed</th><th>Completion %</th><th>Avg Score</th></tr></thead>
+              <tbody id="analytics-bus-body"><tr><td colspan="7" style="text-align:center;color:var(--text-muted)">–</td></tr></tbody>
+            </table>
+          </div>
+          <div class="actions"><button class="btn-outline btn-sm" onclick="loadAnalyticsBUs()">Refresh</button></div>
+        </div>
+
+        <!-- Participants analytics -->
+        <div id="analytics-tab-participants" class="tab-panel">
+          <div class="overflow-x">
+            <table>
+              <thead><tr><th>External ID</th><th>Name</th><th>Dept</th><th>BU</th><th>Assignments</th><th>Completed</th></tr></thead>
+              <tbody id="analytics-parts-body"><tr><td colspan="6" style="text-align:center;color:var(--text-muted)">–</td></tr></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <button onclick="_analyticsPartPage--;loadAnalyticsParts()">&#8592;</button>
+            <span class="page-info" id="analytics-parts-page-info">Page 1</span>
+            <button onclick="_analyticsPartPage++;loadAnalyticsParts()">&#8594;</button>
+          </div>
+          <div class="actions"><button class="btn-outline btn-sm" onclick="loadAnalyticsParts()">Refresh</button></div>
+        </div>
+
+        <!-- Export section (always visible in analytics tab) -->
+        <div class="export-btns">
+          <span style="font-size:0.8rem;color:var(--text-muted);align-self:center">Export:</span>
+          <button class="btn-outline btn-sm" onclick="downloadExport('summary.csv','summary')">Summary CSV</button>
+          <button class="btn-outline btn-sm" onclick="downloadExport('departments.csv','departments')">Departments CSV</button>
+          <button class="btn-outline btn-sm" onclick="downloadExport('business-units.csv','business-units')">Business Units CSV</button>
+          <button class="btn-outline btn-sm" onclick="downloadExport('missions.csv','missions')">Missions CSV</button>
+          <button class="btn-outline btn-sm" onclick="downloadExport('participants.csv','participants')">Participants CSV</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Retention Policies Section (AEG-396) -->
+  <section id="retention-section">
+    <h2>Retention Policies</h2>
+    <div style="background:var(--warning-bg,#fff8e1);border:1px solid var(--warning-border,#f9a825);border-radius:6px;padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.875rem;">
+      ⚠️ <strong>Saving a policy does NOT execute a purge.</strong> Use the CLI (<code>python3 -m runtime.retention --dry-run</code> then <code>--confirm</code>) to run retention separately.
+    </div>
+    <div id="retention-msg" class="msg" style="display:none"></div>
+    <button onclick="loadRetentionPolicies()" style="margin-bottom:0.75rem">Refresh</button>
+    <table>
+      <thead><tr><th>Data Class</th><th>Retention Period</th><th>Notes</th><th>Last Updated</th><th></th></tr></thead>
+      <tbody id="retention-tbody"></tbody>
+    </table>
+    <div id="retention-edit-form" style="display:none;margin-top:1rem;padding:1rem;border:1px solid var(--border);border-radius:6px;max-width:480px">
+      <h3 style="margin-top:0">Edit Policy: <span id="ret-edit-class"></span></h3>
+      <input type="hidden" id="ret-edit-id">
+      <label style="display:block;margin-bottom:0.5rem">
+        Retention days (leave blank for indefinite):<br>
+        <input type="number" id="ret-edit-days" min="0" step="1" placeholder="e.g. 90 — blank = indefinite" style="width:100%;padding:0.4rem;margin-top:0.25rem">
+      </label>
+      <label style="display:block;margin-bottom:0.75rem">
+        Notes:<br>
+        <textarea id="ret-edit-note" rows="3" style="width:100%;padding:0.4rem;margin-top:0.25rem"></textarea>
+      </label>
+      <button onclick="saveRetentionPolicy()">Save Policy</button>
+      <button onclick="document.getElementById('retention-edit-form').style.display='none'" style="margin-left:0.5rem">Cancel</button>
+      <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">Saving updates the configured period only. No records are deleted.</p>
+    </div>
+  </section>
+
+</main>
+<script>
+const BASE = '/api/operator';
+let _page = 1;
+let _debounceTimer = null;
+let _csvFile = null;
+let _campPage = 1;
+let _campId = null;
+let _assignPage = 1;
+let _analyticsPartPage = 1;
+
+function apiKey() {
+  try { return sessionStorage.getItem('bq_operator_key') || document.getElementById('api-key').value.trim(); }
+  catch { return document.getElementById('api-key').value.trim(); }
+}
+document.getElementById('api-key').addEventListener('input', function() {
+  try { sessionStorage.setItem('bq_operator_key', this.value.trim()); } catch {}
+  loadAll();
+});
+try {
+  const saved = sessionStorage.getItem('bq_operator_key');
+  if (saved) document.getElementById('api-key').value = saved;
+} catch {}
+
+async function apiFetch(path, options = {}) {
+  const key = apiKey();
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (key) headers['Authorization'] = 'Bearer ' + key;
+  if (options.body instanceof FormData) { delete headers['Content-Type']; }
+  return fetch(BASE + path, { ...options, headers });
+}
+
+function showMsg(id, text, ok) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'msg-ok' : 'msg-err');
+  setTimeout(() => { el.textContent = ''; el.className = 'msg'; }, 5000);
+}
+
+// ---- Organisation ----
+async function loadOrg() {
+  const res = await apiFetch('/organisation');
+  const viewEl = document.getElementById('org-view');
+  const formEl = document.getElementById('org-form');
+  if (res.ok) {
+    const org = await res.json();
+    viewEl.innerHTML = `
+      <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:0.75rem">
+        <div><strong>Name:</strong> ${esc(org.name)}</div>
+        <div><strong>Timezone:</strong> ${esc(org.timezone)}</div>
+        ${org.domain_whitelist ? `<div><strong>Domains:</strong> ${esc(org.domain_whitelist)}</div>` : ''}
+      </div>
+      ${org.compliance_notes ? `<div style="font-size:0.85rem;color:var(--text-muted)">${esc(org.compliance_notes)}</div>` : ''}
+    `;
+    viewEl.classList.remove('hidden');
+    document.getElementById('org-name').value = org.name;
+    document.getElementById('org-tz').value = org.timezone;
+    document.getElementById('org-domain').value = org.domain_whitelist || '';
+    document.getElementById('org-notes').value = org.compliance_notes || '';
+    const btn = document.querySelector('#org-form .btn-primary');
+    if (btn) btn.textContent = 'Update Organisation';
+  } else {
+    viewEl.classList.add('hidden');
+  }
+}
+
+async function saveOrg() {
+  const name = document.getElementById('org-name').value.trim();
+  if (!name) { showMsg('org-msg', 'Name is required.', false); return; }
+  const body = {
+    name,
+    timezone: document.getElementById('org-tz').value.trim() || 'UTC',
+    domain_whitelist: document.getElementById('org-domain').value.trim() || null,
+    compliance_notes: document.getElementById('org-notes').value.trim() || null,
+  };
+  let res = await apiFetch('/organisation', { method: 'PATCH', body: JSON.stringify(body) });
+  if (res.status === 404) {
+    res = await apiFetch('/organisation', { method: 'POST', body: JSON.stringify(body) });
+  }
+  if (res.ok) {
+    showMsg('org-msg', 'Organisation saved.', true);
+    loadOrg();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('org-msg', err.detail || 'Save failed.', false);
+  }
+}
+
+// ---- Participants ----
+function debounceLoad() {
+  clearTimeout(_debounceTimer);
+  _debounceTimer = setTimeout(() => { _page = 1; loadParticipants(); }, 350);
+}
+
+async function loadParticipants() {
+  const search = document.getElementById('search').value.trim();
+  const st = document.getElementById('filter-status').value;
+  let url = `/participants?page=${_page}&page_size=20`;
+  if (st) url += `&p_status=${encodeURIComponent(st)}`;
+  if (search) url += `&search=${encodeURIComponent(search)}`;
+  const res = await apiFetch(url);
+  const tbody = document.getElementById('participants-body');
+  if (!res.ok) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--danger)">Failed to load participants.</td></tr>`;
+    return;
+  }
+  const data = await res.json();
+  const rows = data.participants || [];
+  const total = data.total || 0;
+  document.getElementById('page-info').textContent = `Page ${_page} · ${total} total`;
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No participants found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(p => `
+    <tr>
+      <td>${esc(p.external_id)}</td>
+      <td>${esc(p.full_name || '')}</td>
+      <td>${esc(p.display_alias || '')}</td>
+      <td>${esc(p.department || '')}</td>
+      <td>${esc(p.business_unit || '')}</td>
+      <td><span class="badge badge-${p.status}">${esc(p.status)}</span></td>
+      <td style="white-space:nowrap">
+        <select onchange="changeStatus('${p.participant_id}', this.value)" style="font-size:0.78rem;padding:0.15rem 0.4rem">
+          <option value="">Change status…</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+          <option value="excluded">Excluded</option>
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function changeStatus(id, newStatus) {
+  if (!newStatus) return;
+  const res = await apiFetch(`/participants/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: newStatus }),
+  });
+  if (res.ok) { loadParticipants(); }
+  else { showMsg('list-msg', 'Status update failed.', false); }
+}
+
+function prevPage() { if (_page > 1) { _page--; loadParticipants(); } }
+function nextPage() { _page++; loadParticipants(); }
+
+function toggleAddForm() {
+  const el = document.getElementById('add-form');
+  el.classList.toggle('hidden');
+}
+
+async function addParticipant() {
+  const external_id = document.getElementById('p-extid').value.trim();
+  if (!external_id) { showMsg('add-msg', 'External ID is required.', false); return; }
+  const body = {
+    external_id,
+    full_name: document.getElementById('p-name').value.trim() || null,
+    display_alias: document.getElementById('p-alias').value.trim() || null,
+    department: document.getElementById('p-dept').value.trim() || null,
+    business_unit: document.getElementById('p-bu').value.trim() || null,
+    status: document.getElementById('p-status').value,
+  };
+  const res = await apiFetch('/participants', { method: 'POST', body: JSON.stringify(body) });
+  if (res.ok) {
+    showMsg('add-msg', 'Participant created.', true);
+    document.getElementById('p-extid').value = '';
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-alias').value = '';
+    document.getElementById('p-dept').value = '';
+    document.getElementById('p-bu').value = '';
+    loadParticipants();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('add-msg', err.detail || 'Create failed.', false);
+  }
+}
+
+// ---- CSV Import ----
+function handleFileSelect(e) {
+  _csvFile = e.target.files[0] || null;
+  document.getElementById('upload-label').textContent = _csvFile ? _csvFile.name : 'Click to select a CSV file';
+  document.getElementById('import-btn').disabled = !_csvFile;
+}
+
+async function importCsv() {
+  if (!_csvFile) return;
+  const fd = new FormData();
+  fd.append('file', _csvFile);
+  fd.append('mode', document.getElementById('import-mode').value);
+  const key = apiKey();
+  const headers = {};
+  if (key) headers['Authorization'] = 'Bearer ' + key;
+  const res = await fetch(BASE + '/participants/import', { method: 'POST', headers, body: fd });
+  const resultEl = document.getElementById('import-result');
+  resultEl.classList.remove('hidden');
+  if (res.ok) {
+    const data = await res.json();
+    const errorHtml = (data.errors && data.errors.length)
+      ? `<ul class="error-list">${data.errors.map(e => `<li>${esc(String(e))}</li>`).join('')}</ul>`
+      : '';
+    resultEl.innerHTML = `
+      <div class="stats">
+        <div class="stat-item"><span class="stat-num" style="color:var(--success)">${data.created}</span><span class="stat-label">Created</span></div>
+        <div class="stat-item"><span class="stat-num" style="color:var(--primary)">${data.updated}</span><span class="stat-label">Updated</span></div>
+        <div class="stat-item"><span class="stat-num" style="color:var(--warning)">${data.conflicts || 0}</span><span class="stat-label">Conflicts</span></div>
+        <div class="stat-item"><span class="stat-num" style="color:var(--danger)">${data.failed}</span><span class="stat-label">Failed</span></div>
+        <div class="stat-item"><span class="stat-num" style="color:var(--text-muted)">${data.parse_skipped || 0}</span><span class="stat-label">Parse Skipped</span></div>
+      </div>
+      ${errorHtml}
+    `;
+    loadParticipants();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    resultEl.innerHTML = `<div class="msg msg-err">${esc(err.detail ? JSON.stringify(err.detail) : 'Import failed.')}</div>`;
+  }
+}
+
+async function downloadTemplate(e) {
+  e.preventDefault();
+  const key = apiKey();
+  const headers = {};
+  if (key) headers['Authorization'] = 'Bearer ' + key;
+  const res = await fetch(BASE + '/participants/csv-template', { headers });
+  if (!res.ok) { alert('Could not download template.'); return; }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'participants-template.csv'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ---- Campaigns ----
+function toggleCreateCampForm() {
+  document.getElementById('create-camp-form').classList.toggle('hidden');
+}
+
+async function loadCampaigns() {
+  const st = document.getElementById('camp-status-filter').value;
+  let url = `/campaigns?page=${_campPage}&page_size=20`;
+  if (st) url += `&status_filter=${encodeURIComponent(st)}`;
+  const res = await apiFetch(url);
+  const tbody = document.getElementById('campaigns-body');
+  if (!res.ok) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--danger)">Failed to load campaigns.</td></tr>`;
+    return;
+  }
+  const data = await res.json();
+  const rows = data.campaigns || [];
+  const total = data.total || rows.length;
+  document.getElementById('camp-page-info').textContent = `Page ${_campPage} · ${total} total`;
+  document.getElementById('camp-prev').disabled = _campPage <= 1;
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No campaigns found.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(c => `
+    <tr>
+      <td><strong>${esc(c.name)}</strong></td>
+      <td>${esc(c.internal_ref || '')}</td>
+      <td><span class="badge badge-${c.status}">${esc(c.status)}</span></td>
+      <td>${esc(c.start_date || '–')}</td>
+      <td>${esc(c.end_date || '–')}</td>
+      <td>${esc(c.timezone)}</td>
+      <td><button class="btn-primary btn-sm" onclick="openCampDetail('${c.campaign_id}')">View</button></td>
+    </tr>
+  `).join('');
+}
+
+async function createCampaign() {
+  const name = document.getElementById('cc-name').value.trim();
+  if (!name) { showMsg('create-camp-msg', 'Name is required.', false); return; }
+  const body = {
+    name,
+    description: document.getElementById('cc-desc').value.trim() || null,
+    internal_ref: document.getElementById('cc-ref').value.trim() || null,
+    timezone: document.getElementById('cc-tz').value.trim() || 'UTC',
+    release_weekday: parseInt(document.getElementById('cc-weekday').value, 10),
+    release_hour: parseInt(document.getElementById('cc-hour').value, 10),
+    release_minute: parseInt(document.getElementById('cc-minute').value, 10),
+    start_date: document.getElementById('cc-start').value || null,
+    end_date: document.getElementById('cc-end').value || null,
+  };
+  const res = await apiFetch('/campaigns', { method: 'POST', body: JSON.stringify(body) });
+  if (res.ok) {
+    showMsg('create-camp-msg', 'Campaign created.', true);
+    document.getElementById('cc-name').value = '';
+    document.getElementById('cc-desc').value = '';
+    document.getElementById('cc-ref').value = '';
+    toggleCreateCampForm();
+    loadCampaigns();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('create-camp-msg', err.detail || 'Create failed.', false);
+  }
+}
+
+async function openCampDetail(id) {
+  _campId = id;
+  _assignPage = 1;
+  _analyticsPartPage = 1;
+  const res = await apiFetch(`/campaigns/${id}`);
+  if (!res.ok) { alert('Could not load campaign.'); return; }
+  const c = await res.json();
+  document.getElementById('camp-detail').classList.remove('hidden');
+  document.getElementById('camp-detail-name').textContent = c.name;
+  const badge = document.getElementById('camp-detail-badge');
+  badge.textContent = c.status;
+  badge.className = `badge badge-${c.status}`;
+  renderLifecycleBtns(c.status);
+  fillCampaignSettings(c);
+  showCampTab('settings');
+  document.getElementById('camp-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeCampDetail() {
+  document.getElementById('camp-detail').classList.add('hidden');
+  _campId = null;
+}
+
+function renderLifecycleBtns(status) {
+  const el = document.getElementById('lifecycle-btns');
+  const btns = [];
+  if (status === 'draft' || status === 'scheduled') {
+    btns.push(`<button class="btn-success btn-sm" onclick="campAction('launch')">Launch</button>`);
+  }
+  if (status === 'active') {
+    btns.push(`<button class="btn-warning btn-sm" onclick="campAction('pause')">Pause</button>`);
+    btns.push(`<button class="btn-outline btn-sm" onclick="campAction('complete')">Complete</button>`);
+  }
+  if (status === 'paused') {
+    btns.push(`<button class="btn-success btn-sm" onclick="campAction('resume')">Resume</button>`);
+    btns.push(`<button class="btn-outline btn-sm" onclick="campAction('complete')">Complete</button>`);
+  }
+  if (status === 'completed') {
+    btns.push(`<button class="btn-outline btn-sm" onclick="campAction('archive')">Archive</button>`);
+  }
+  el.innerHTML = btns.join('');
+}
+
+async function campAction(action) {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/${action}`, { method: 'POST' });
+  if (res.ok) {
+    showMsg('camp-detail-msg', `Campaign ${action}ed.`, true);
+    openCampDetail(_campId);
+    loadCampaigns();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('camp-detail-msg', err.detail || `${action} failed.`, false);
+  }
+}
+
+function fillCampaignSettings(c) {
+  document.getElementById('cs-name').value = c.name || '';
+  document.getElementById('cs-ref').value = c.internal_ref || '';
+  document.getElementById('cs-desc').value = c.description || '';
+  document.getElementById('cs-tz').value = c.timezone || 'UTC';
+  document.getElementById('cs-weekday').value = c.release_weekday ?? 3;
+  document.getElementById('cs-hour').value = c.release_hour ?? 18;
+  document.getElementById('cs-minute').value = c.release_minute ?? 0;
+  document.getElementById('cs-start').value = c.start_date || '';
+  document.getElementById('cs-end').value = c.end_date || '';
+}
+
+async function saveCampaignSettings() {
+  if (!_campId) return;
+  const name = document.getElementById('cs-name').value.trim();
+  if (!name) { showMsg('cs-msg', 'Name is required.', false); return; }
+  const body = {
+    name,
+    description: document.getElementById('cs-desc').value.trim() || null,
+    internal_ref: document.getElementById('cs-ref').value.trim() || null,
+    timezone: document.getElementById('cs-tz').value.trim() || 'UTC',
+    release_weekday: parseInt(document.getElementById('cs-weekday').value, 10),
+    release_hour: parseInt(document.getElementById('cs-hour').value, 10),
+    release_minute: parseInt(document.getElementById('cs-minute').value, 10),
+    start_date: document.getElementById('cs-start').value || null,
+    end_date: document.getElementById('cs-end').value || null,
+  };
+  const res = await apiFetch(`/campaigns/${_campId}`, { method: 'PATCH', body: JSON.stringify(body) });
+  if (res.ok) {
+    showMsg('cs-msg', 'Settings saved.', true);
+    const c = await res.json();
+    document.getElementById('camp-detail-name').textContent = c.name;
+    loadCampaigns();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('cs-msg', err.detail || 'Save failed.', false);
+  }
+}
+
+// ---- Campaign Participants ----
+async function loadCampParticipants() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/participants`);
+  const tbody = document.getElementById('camp-participants-body');
+  if (!res.ok) {
+    tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger)">Failed.</td></tr>`;
+    return;
+  }
+  const data = await res.json();
+  const rows = data.participants || [];
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No participants enrolled.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(p => `
+    <tr>
+      <td>${esc(p.external_id || '')}</td>
+      <td>${esc(p.full_name || '')}</td>
+      <td>${esc(p.department || '')}</td>
+      <td>${esc(p.business_unit || '')}</td>
+      <td><span class="badge badge-${p.status || 'inactive'}">${esc(p.status || '')}</span></td>
+      <td><button class="btn-danger btn-sm" onclick="removeCampParticipant('${p.participant_id}')">Remove</button></td>
+    </tr>
+  `).join('');
+}
+
+async function addCampParticipantById() {
+  const pid = document.getElementById('cp-pid').value.trim();
+  if (!pid) { showMsg('cp-msg', 'Participant ID required.', false); return; }
+  const res = await apiFetch(`/campaigns/${_campId}/participants`, {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'individual', participant_id: pid }),
+  });
+  if (res.ok) {
+    document.getElementById('cp-pid').value = '';
+    showMsg('cp-msg', 'Participant added.', true);
+    loadCampParticipants();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('cp-msg', err.detail || 'Add failed.', false);
+  }
+}
+
+async function addCampParticipantByDept() {
+  const dept = document.getElementById('cp-dept').value.trim();
+  if (!dept) { showMsg('cp-msg', 'Department name required.', false); return; }
+  const res = await apiFetch(`/campaigns/${_campId}/participants`, {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'department', department: dept }),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    document.getElementById('cp-dept').value = '';
+    showMsg('cp-msg', `Added ${data.added || 0} participants from department.`, true);
+    loadCampParticipants();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('cp-msg', err.detail || 'Bulk add failed.', false);
+  }
+}
+
+async function addCampParticipantByBU() {
+  const bu = document.getElementById('cp-bu').value.trim();
+  if (!bu) { showMsg('cp-msg', 'Business Unit name required.', false); return; }
+  const res = await apiFetch(`/campaigns/${_campId}/participants`, {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'business_unit', business_unit: bu }),
+  });
+  if (res.ok) {
+    const data = await res.json();
+    document.getElementById('cp-bu').value = '';
+    showMsg('cp-msg', `Added ${data.added || 0} participants from BU.`, true);
+    loadCampParticipants();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('cp-msg', err.detail || 'Bulk add failed.', false);
+  }
+}
+
+async function removeCampParticipant(pid) {
+  const res = await apiFetch(`/campaigns/${_campId}/participants/${pid}`, { method: 'DELETE' });
+  if (res.ok) { loadCampParticipants(); }
+  else { showMsg('cp-list-msg', 'Remove failed.', false); }
+}
+
+// ---- Campaign Missions ----
+async function loadCampMissions() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/missions`);
+  const tbody = document.getElementById('camp-missions-body');
+  if (!res.ok) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--danger)">Failed.</td></tr>`;
+    return;
+  }
+  const data = await res.json();
+  const rows = data.missions || [];
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No missions assigned.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(m => `
+    <tr>
+      <td>${esc(m.position)}</td>
+      <td>${esc(m.mission_id)}</td>
+      <td>${esc(m.mission_version)}</td>
+      <td style="font-family:monospace;font-size:0.78rem">${esc(m.cm_id || m.campaign_mission_id || '')}</td>
+      <td><button class="btn-danger btn-sm" onclick="removeCampMission('${m.cm_id || m.campaign_mission_id}')">Remove</button></td>
+    </tr>
+  `).join('');
+}
+
+async function addCampMission() {
+  const mission_id = document.getElementById('cm-id').value.trim();
+  const mission_version = document.getElementById('cm-ver').value.trim();
+  if (!mission_id || !mission_version) { showMsg('cm-msg', 'Mission ID and Version are required.', false); return; }
+  const posVal = document.getElementById('cm-pos').value.trim();
+  const body = { mission_id, mission_version };
+  if (posVal) body.position = parseInt(posVal, 10);
+  const res = await apiFetch(`/campaigns/${_campId}/missions`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+  if (res.ok) {
+    document.getElementById('cm-id').value = '';
+    document.getElementById('cm-ver').value = '';
+    document.getElementById('cm-pos').value = '';
+    showMsg('cm-msg', 'Mission added.', true);
+    loadCampMissions();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('cm-msg', err.detail || 'Add failed.', false);
+  }
+}
+
+async function removeCampMission(cmId) {
+  const res = await apiFetch(`/campaigns/${_campId}/missions/${cmId}`, { method: 'DELETE' });
+  if (res.ok) { loadCampMissions(); }
+  else { showMsg('cm-list-msg', 'Remove failed.', false); }
+}
+
+// ---- Campaign Assignments ----
+async function loadCampAssignments() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/assignments?page=${_assignPage}&page_size=50`);
+  const tbody = document.getElementById('camp-assignments-body');
+  if (!res.ok) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--danger)">Failed.</td></tr>`;
+    return;
+  }
+  const data = await res.json();
+  const rows = data.assignments || [];
+  const total = data.total || rows.length;
+  document.getElementById('assign-page-info').textContent = `Page ${_assignPage} · ${total} total`;
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No assignments. Generate assignments first.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(a => `
+    <tr>
+      <td style="font-family:monospace;font-size:0.78rem">${esc((a.participant_id||'').slice(0,12))}…</td>
+      <td>${esc(a.mission_id || '')}</td>
+      <td>${esc(a.position ?? '')}</td>
+      <td><span class="badge badge-${a.status||'inactive'}">${esc(a.status||'')}</span></td>
+      <td>${esc(a.scheduled_release_at ? a.scheduled_release_at.slice(0,16) : '–')}</td>
+      <td>${esc(a.released_at ? a.released_at.slice(0,16) : '–')}</td>
+      <td>${esc(a.completed_at ? a.completed_at.slice(0,16) : '–')}</td>
+    </tr>
+  `).join('');
+}
+
+async function generateAssignments() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/generate-assignments`, { method: 'POST' });
+  if (res.ok) {
+    const data = await res.json();
+    showMsg('gen-assign-msg', `Generated: ${data.generated || 0} new assignments.`, true);
+    loadCampAssignments();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('gen-assign-msg', err.detail || 'Generation failed.', false);
+  }
+}
+
+// ---- Tab switching ----
+function showCampTab(name) {
+  document.querySelectorAll('#camp-tabs .tab-btn').forEach((b, i) => {
+    const names = ['settings','participants','missions','assignments','analytics'];
+    b.classList.toggle('active', names[i] === name);
+  });
+  ['settings','participants','missions','assignments','analytics'].forEach(n => {
+    const el = document.getElementById(`camp-tab-${n}`);
+    if (el) el.classList.toggle('active', n === name);
+  });
+  if (name === 'participants') loadCampParticipants();
+  if (name === 'missions') loadCampMissions();
+  if (name === 'assignments') loadCampAssignments();
+  if (name === 'analytics') { showAnalyticsTab('summary'); loadAnalyticsSummary(); }
+}
+
+function showAnalyticsTab(name) {
+  const names = ['summary','missions','departments','business-units','participants'];
+  document.querySelectorAll('#analytics-tabs .tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', names[i] === name);
+  });
+  names.forEach(n => {
+    const el = document.getElementById(`analytics-tab-${n}`);
+    if (el) el.classList.toggle('active', n === name);
+  });
+  if (name === 'missions') loadAnalyticsMissions();
+  if (name === 'departments') loadAnalyticsDepts();
+  if (name === 'business-units') loadAnalyticsBUs();
+  if (name === 'participants') loadAnalyticsParts();
+}
+
+// ---- Analytics ----
+async function loadAnalyticsSummary() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/analytics/summary`);
+  const el = document.getElementById('analytics-summary-body');
+  if (!res.ok) { el.innerHTML = `<p style="color:var(--danger)">Failed to load summary.</p>`; return; }
+  const s = await res.json();
+  const pct = v => v == null ? '–' : `${parseFloat(v).toFixed(1)}%`;
+  const sc = v => v == null ? '–' : parseFloat(v).toFixed(2);
+  el.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="num">${s.total_enrolled ?? 0}</div><div class="lbl">Enrolled</div></div>
+      <div class="stat-card"><div class="num">${s.total_released ?? 0}</div><div class="lbl">Released</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--primary)">${s.total_participating ?? 0}</div><div class="lbl">Participating</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--primary)">${pct(s.participation_rate)}</div><div class="lbl">Participation Rate</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--success)">${s.total_completed ?? 0}</div><div class="lbl">Completed</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--success)">${pct(s.completion_rate)}</div><div class="lbl">Completion Rate</div></div>
+      <div class="stat-card"><div class="num">${sc(s.avg_normalized_score)}</div><div class="lbl">Avg Score</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--text-muted)">${s.not_started ?? 0}</div><div class="lbl">Not Started</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--warning)">${s.in_progress ?? 0}</div><div class="lbl">In Progress</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--danger)">${s.expired ?? 0}</div><div class="lbl">Expired</div></div>
+    </div>
+  `;
+}
+
+async function loadAnalyticsMissions() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/analytics/missions`);
+  const tbody = document.getElementById('analytics-missions-body');
+  if (!res.ok) { tbody.innerHTML = `<tr><td colspan="9" style="color:var(--danger)">Failed.</td></tr>`; return; }
+  const data = await res.json();
+  const rows = data.missions || [];
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text-muted)">No data.</td></tr>`;
+    return;
+  }
+  const pct = v => v == null ? '–' : `${parseFloat(v).toFixed(1)}%`;
+  const sc = v => v == null ? '–' : parseFloat(v).toFixed(2);
+  tbody.innerHTML = rows.map(m => `
+    <tr>
+      <td>${esc(m.position ?? '')}</td>
+      <td>${esc(m.mission_id)}</td>
+      <td>${esc(m.mission_version)}</td>
+      <td>${m.assigned ?? 0}</td>
+      <td>${m.started ?? 0}</td>
+      <td>${m.completed ?? 0}</td>
+      <td>${pct(m.participation_rate)}</td>
+      <td>${pct(m.completion_rate)}</td>
+      <td>${sc(m.avg_normalized_score)}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadAnalyticsDepts() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/analytics/departments`);
+  const tbody = document.getElementById('analytics-depts-body');
+  if (!res.ok) { tbody.innerHTML = `<tr><td colspan="7" style="color:var(--danger)">Failed.</td></tr>`; return; }
+  const data = await res.json();
+  const rows = data.departments || [];
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No data.</td></tr>`;
+    return;
+  }
+  const pct = v => v == null ? '–' : `${parseFloat(v).toFixed(1)}%`;
+  const sc = v => v == null ? '–' : parseFloat(v).toFixed(2);
+  tbody.innerHTML = rows.map(d => `
+    <tr>
+      <td>${esc(d.department || 'Unspecified')}</td>
+      <td>${d.assigned ?? 0}</td>
+      <td>${d.participating ?? 0}</td>
+      <td>${pct(d.participation_rate)}</td>
+      <td>${d.completed ?? 0}</td>
+      <td>${pct(d.completion_rate)}</td>
+      <td>${sc(d.avg_normalized_score)}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadAnalyticsBUs() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/analytics/business-units`);
+  const tbody = document.getElementById('analytics-bus-body');
+  if (!res.ok) { tbody.innerHTML = `<tr><td colspan="7" style="color:var(--danger)">Failed.</td></tr>`; return; }
+  const data = await res.json();
+  const rows = data.business_units || [];
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No data.</td></tr>`;
+    return;
+  }
+  const pct = v => v == null ? '–' : `${parseFloat(v).toFixed(1)}%`;
+  const sc = v => v == null ? '–' : parseFloat(v).toFixed(2);
+  tbody.innerHTML = rows.map(b => `
+    <tr>
+      <td>${esc(b.business_unit || 'Unspecified')}</td>
+      <td>${b.assigned ?? 0}</td>
+      <td>${b.participating ?? 0}</td>
+      <td>${pct(b.participation_rate)}</td>
+      <td>${b.completed ?? 0}</td>
+      <td>${pct(b.completion_rate)}</td>
+      <td>${sc(b.avg_normalized_score)}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadAnalyticsParts() {
+  if (!_campId) return;
+  const res = await apiFetch(`/campaigns/${_campId}/analytics/participants?page=${_analyticsPartPage}&page_size=25`);
+  const tbody = document.getElementById('analytics-parts-body');
+  if (!res.ok) { tbody.innerHTML = `<tr><td colspan="6" style="color:var(--danger)">Failed.</td></tr>`; return; }
+  const data = await res.json();
+  const rows = data.participants || [];
+  const total = data.total || rows.length;
+  document.getElementById('analytics-parts-page-info').textContent = `Page ${_analyticsPartPage} · ${total} total`;
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No data.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(p => {
+    const assigns = p.assignments || [];
+    const completed = assigns.filter(a => a.status === 'completed').length;
+    return `<tr>
+      <td>${esc(p.external_id || '')}</td>
+      <td>${esc(p.full_name || '')}</td>
+      <td>${esc(p.current_department || p.department || '')}</td>
+      <td>${esc(p.current_business_unit || p.business_unit || '')}</td>
+      <td>${assigns.length}</td>
+      <td>${completed}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function downloadExport(filename, type) {
+  if (!_campId) return;
+  const key = apiKey();
+  const headers = {};
+  if (key) headers['Authorization'] = 'Bearer ' + key;
+  const res = await fetch(`${BASE}/campaigns/${_campId}/exports/${filename}`, { headers });
+  if (!res.ok) { alert(`Export failed (${res.status}).`); return; }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `campaign-${_campId.slice(0,8)}-${filename}`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadAll() {
+  await loadOrg();
+  await loadParticipants();
+  await loadCampaigns();
+  await loadRetentionPolicies();
+}
+
+// ---- Retention Policies ----
+let _retentionPolicies = [];
+
+async function loadRetentionPolicies() {
+  const res = await apiFetch('/api/operator/retention-policies');
+  if (!res.ok) { showMsg('retention-msg', 'Failed to load retention policies', false); return; }
+  const data = await res.json();
+  _retentionPolicies = data.policies || [];
+  renderRetentionTable();
+}
+
+function renderRetentionTable() {
+  const tbody = document.getElementById('retention-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  _retentionPolicies.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${esc(p.data_class)}</td>
+      <td>${p.retention_days === null ? '<em>Indefinite</em>' : esc(String(p.retention_days)) + ' days'}</td>
+      <td style="max-width:280px;font-size:0.8rem;color:var(--text-muted)">${esc(p.policy_note || '')}</td>
+      <td>${esc(p.updated_at ? p.updated_at.slice(0,10) : '')}</td>
+      <td><button onclick="showRetentionEdit('${esc(p.policy_id)}')">Edit</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function showRetentionEdit(policyId) {
+  const p = _retentionPolicies.find(x => x.policy_id === policyId);
+  if (!p) return;
+  document.getElementById('ret-edit-id').value = p.policy_id;
+  document.getElementById('ret-edit-days').value = p.retention_days === null ? '' : p.retention_days;
+  document.getElementById('ret-edit-note').value = p.policy_note || '';
+  document.getElementById('ret-edit-class').textContent = p.data_class;
+  document.getElementById('retention-edit-form').style.display = 'block';
+}
+
+async function saveRetentionPolicy() {
+  const policyId = document.getElementById('ret-edit-id').value;
+  const daysRaw = document.getElementById('ret-edit-days').value.trim();
+  const note = document.getElementById('ret-edit-note').value.trim();
+  const retention_days = daysRaw === '' ? null : parseInt(daysRaw, 10);
+  if (daysRaw !== '' && (isNaN(retention_days) || retention_days < 0)) {
+    showMsg('retention-msg', 'Retention days must be a non-negative integer or empty (indefinite).', false);
+    return;
+  }
+  const res = await apiFetch(`/api/operator/retention-policies/${encodeURIComponent(policyId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ retention_days, policy_note: note || null }),
+  });
+  if (res.ok) {
+    showMsg('retention-msg', 'Policy saved. No records were deleted — use the CLI to run retention separately.', true);
+    document.getElementById('retention-edit-form').style.display = 'none';
+    await loadRetentionPolicies();
+  } else {
+    const err = await res.json().catch(() => ({}));
+    showMsg('retention-msg', 'Save failed: ' + (err.detail || res.status), false);
+  }
+}
+
+try { const k = sessionStorage.getItem('bq_operator_key'); if (k) document.getElementById('api-key').value = k; } catch {}
+loadAll();
+</script>
+</body>
+</html>

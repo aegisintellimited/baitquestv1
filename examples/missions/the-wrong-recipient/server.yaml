@@ -1,0 +1,29 @@
+mission_id: "the-wrong-recipient"
+mission_version: "1.0.0"
+scoring:
+  max_raw_score: 100
+  normalization: "linear_to_100"
+  unanswered_policy: "zero_for_interaction"
+interactions:
+  identify-disclosure-evidence:
+    response_type: "evidence_ids"
+    scoring:
+      mode: "all_required"
+      points: 30
+      required_evidence_ids: ["unintended-external-recipient", "sensitive-customer-data"]
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: "Accurately spotted. The combination of an external vendor domain selected via autocomplete and an attached file containing sensitive customer personal data (BVN, financial records) confirms an accidental data breach."
+      partial: "You identified one indicator. Remember that both the destination domain (external vs. internal) and the sensitivity of the attached records are critical to establishing the breach."
+      incorrect: "Examine both the recipient address (an external vendor domain selected by autocomplete instead of your internal colleague) and the attached file (confidential customer financial statements and BVN). Together, they indicate an accidental data disclosure."
+  choose-containment-action:
+    response_type: "option_id"
+    scoring:
+      mode: "single_correct"
+      points: 70
+      correct_option_id: "report-infosec-dpo"
+    feedback:
+      correct: "Correct. Accidental transmission of customer personal data constitutes a potential data breach under privacy regulations (such as NDPR/NDPA) and bank policy. Prompt reporting to Information Security and the Data Protection Officer (DPO) allows technical containment (e.g. mail server boundary blocking, tenant-level purge) and legal impact assessment. Employees must never conceal incidents, rely on external email recall, or attempt unauthorized informal negotiations."
+      incorrect: "Incorrect. Email recall across external mail domains is unreliable and fails silently. Concealing an accidental disclosure, negotiating privately with external parties, or deleting mailbox evidence violates regulatory requirements (such as NDPR/NDPA) and internal policy. Immediate reporting through approved channels preserves audit integrity and allows the organization to initiate proper technical containment and risk evaluation."

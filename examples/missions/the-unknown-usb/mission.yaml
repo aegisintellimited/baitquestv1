@@ -1,0 +1,49 @@
+content_schema_version: "0.1"
+id: "the-unknown-usb"
+version: "1.0.0"
+content_license: "CC-BY-4.0"
+title: "The Unknown USB"
+description: "Evaluate an unattended USB flash drive found in the workplace and select the safe response."
+estimated_minutes: 4
+learning_objectives:
+  - "Recognise social engineering curiosity lures on physical media"
+  - "Identify the risks of connecting untrusted removable storage devices"
+  - "Apply the approved incident reporting process for lost or suspicious media"
+start_scene_id: "inspect-found-drive"
+scenes:
+  - id: "inspect-found-drive"
+    type: "investigation"
+    title: "Unattended Flash Drive Found"
+    body: "While in the 3rd floor breakroom, you notice an unbranded USB flash drive sitting near the shared printer. A label attached to the drive reads: 'CONFIDENTIAL: Q4 Executive Compensation & 2026 Staff Bonus Allocation Formulas'. Examine the drive and choose your course of action."
+    asset_id: "usb-drive-visual"
+    interactions:
+      - id: "identify-usb-risks"
+        type: "inspect"
+        prompt: "Select both warning signs that indicate this drive presents a serious security risk."
+        asset_id: "usb-drive-visual"
+        response_required: false
+        hotspots:
+          - id: "untrusted-hardware"
+            label: "Unbranded / untrusted hardware origin"
+            region: { x: 21, y: 24, width: 55, height: 21 }
+          - id: "curiosity-lure"
+            label: "Provocative label designed to exploit curiosity"
+            region: { x: 18, y: 46, width: 65, height: 21 }
+      - id: "choose-action"
+        type: "single_choice"
+        prompt: "What is the safest immediate action to take?"
+        response_required: true
+        options:
+          - id: "plug-in-workstation"
+            label: "Plug it into your workstation to open the files and find the owner's contact info"
+          - id: "plug-into-offline-pc"
+            label: "Connect it to an unnetworked spare laptop in the break room to safely view its contents"
+          - id: "report-to-security"
+            label: "Do not insert the drive into any device; surrender it directly to IT Security or report it as lost media"
+          - id: "throw-in-trash"
+            label: "Toss it into the office general waste bin so colleagues do not pick it up"
+    next_scene_id: "mission-complete"
+  - id: "mission-complete"
+    type: "terminal"
+    title: "Incident Handled"
+    body: "Your decisions have been evaluated. Review the technical feedback to reinforce safe removable media protocols."

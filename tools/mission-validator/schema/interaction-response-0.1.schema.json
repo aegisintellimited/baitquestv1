@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baitquest.aegisintel.example/schemas/interaction-response-0.1.json",
+  "title": "BaitQuest interaction response body v0.1",
+  "description": "Validates the shape of one client response. Mission-specific ID membership and scoring remain server-side semantic checks.",
+  "oneOf": [
+    {
+      "title": "inspect",
+      "type": "object",
+      "required": [
+        "evidence_ids"
+      ],
+      "properties": {
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "single_choice",
+      "type": "object",
+      "required": [
+        "option_id"
+      ],
+      "properties": {
+        "option_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "hotspot",
+      "type": "object",
+      "required": [
+        "hotspot_ids"
+      ],
+      "properties": {
+        "hotspot_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "drag_and_drop",
+      "type": "object",
+      "required": [
+        "item_zone_map"
+      ],
+      "properties": {
+        "item_zone_map": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    }
+  }
+}

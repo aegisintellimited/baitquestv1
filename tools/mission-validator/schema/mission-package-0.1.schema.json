@@ -1,0 +1,657 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://baitquest.aegisintel.example/schemas/mission-package-0.1.json",
+  "title": "BaitQuest mission package v0.1",
+  "type": "object",
+  "required": [
+    "mission",
+    "server",
+    "manifest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "mission": {
+      "type": "object",
+      "required": [
+        "content_schema_version",
+        "id",
+        "version",
+        "content_license",
+        "title",
+        "description",
+        "estimated_minutes",
+        "learning_objectives",
+        "start_scene_id",
+        "scenes"
+      ],
+      "properties": {
+        "content_schema_version": {
+          "const": "0.1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "content_license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "estimated_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "learning_objectives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "start_scene_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "title",
+              "body"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "enum": [
+                  "investigation",
+                  "challenge",
+                  "terminal"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "body": {
+                "type": "string"
+              },
+              "asset_id": {
+                "type": "string"
+              },
+              "next_scene_id": {
+                "$ref": "#/$defs/id"
+              },
+              "interactions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "type",
+                    "prompt"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "type": {
+                      "enum": [
+                        "inspect",
+                        "single_choice",
+                        "hotspot",
+                        "drag_and_drop"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "asset_id": {
+                      "type": "string"
+                    },
+                    "response_required": {
+                      "type": "boolean"
+                    },
+                    "hotspots": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/hotspot"
+                      }
+                    },
+                    "options": {
+                      "type": "array",
+                      "minItems": 2,
+                      "items": {
+                        "$ref": "#/$defs/option"
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/item"
+                      }
+                    },
+                    "zones": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/zone"
+                      }
+                    },
+                    "submission": {
+                      "type": "object",
+                      "required": [
+                        "allow_unplaced_items",
+                        "allow_multiple_items_per_zone"
+                      ],
+                      "properties": {
+                        "allow_unplaced_items": {
+                          "type": "boolean"
+                        },
+                        "allow_multiple_items_per_zone": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": true,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "inspect"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "hotspots"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "single_choice"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "options"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "hotspot"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "hotspots"
+                        ]
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "type": {
+                            "const": "drag_and_drop"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "items",
+                          "zones",
+                          "submission"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "server": {
+      "type": "object",
+      "required": [
+        "mission_id",
+        "mission_version",
+        "scoring",
+        "interactions"
+      ],
+      "properties": {
+        "mission_id": {
+          "type": "string"
+        },
+        "mission_version": {
+          "type": "string"
+        },
+        "scoring": {
+          "type": "object",
+          "required": [
+            "max_raw_score",
+            "normalization",
+            "unanswered_policy"
+          ],
+          "properties": {
+            "max_raw_score": {
+              "type": "number",
+              "minimum": 1
+            },
+            "normalization": {
+              "enum": [
+                "linear_to_100"
+              ]
+            },
+            "unanswered_policy": {
+              "enum": [
+                "zero_for_interaction"
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "interactions": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/serverInteraction"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "assets"
+      ],
+      "properties": {
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "path",
+              "media_type",
+              "sha256",
+              "licence",
+              "source",
+              "attribution",
+              "alt_text",
+              "decorative"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "media_type": {
+                "enum": [
+                  "image/svg+xml",
+                  "image/png",
+                  "image/webp",
+                  "image/jpeg"
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "licence": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attribution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alt_text": {
+                "type": "string"
+              },
+              "decorative": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "region": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "hotspot": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "region"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "zone": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "accepts_multiple"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepts_multiple": {
+          "type": "boolean"
+        }
+      }
+    },
+    "scoringRule": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "all_required",
+            "single_correct",
+            "per_item_correct_placement",
+            "hotspot_selection"
+          ]
+        },
+        "points": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_per_item": {
+          "type": "number",
+          "minimum": 0
+        },
+        "points_per_required_item": {
+          "type": "number",
+          "minimum": 0
+        },
+        "required_evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "correct_option_id": {
+          "$ref": "#/$defs/id"
+        },
+        "expected_placements": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "partial_credit": {
+          "type": "object",
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "points_per_required_item": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "all_required"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "points",
+              "required_evidence_ids"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "single_correct"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "points",
+              "correct_option_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "per_item_correct_placement"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "points_per_item",
+              "expected_placements"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "hotspot_selection"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "points",
+              "required_evidence_ids"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "serverInteraction": {
+      "type": "object",
+      "required": [
+        "response_type",
+        "scoring",
+        "feedback"
+      ],
+      "properties": {
+        "response_type": {
+          "enum": [
+            "evidence_ids",
+            "option_id",
+            "hotspot_ids",
+            "item_zone_map"
+          ]
+        },
+        "scoring": {
+          "$ref": "#/$defs/scoringRule"
+        },
+        "feedback": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

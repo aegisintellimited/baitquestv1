@@ -1,0 +1,10 @@
+assets:
+  - id: "suspicious-email"
+    path: "assets/suspicious-email.svg"
+    media_type: "image/svg+xml"
+    sha256: "383c892513f658ea6baf33a87227f85464a3b74b20667e4e12d0e4b3b226f458"
+    licence: "CC-BY-4.0"
+    source: "Original fictional training artwork created for the BaitQuest reference package"
+    attribution: "BaitQuest reference package"
+    alt_text: "A fictional bank notification with an unfamiliar sender, urgent account warning and verification button"
+    decorative: false

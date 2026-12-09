@@ -1,0 +1,29 @@
+mission_id: "spot-the-bait"
+mission_version: "1.0.0"
+scoring:
+  max_raw_score: 100
+  normalization: "linear_to_100"
+  unanswered_policy: "zero_for_interaction"
+interactions:
+  identify-red-flags:
+    response_type: "evidence_ids"
+    scoring:
+      mode: "all_required"
+      points: 30
+      required_evidence_ids: ["sender", "urgent-text"]
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: "You examined both the sender and the urgent wording."
+      partial: "Look at both who sent the message and how it pressures you."
+      incorrect: "Check the sender details and the urgency of the request."
+  choose-response:
+    response_type: "option_id"
+    scoring:
+      mode: "single_correct"
+      points: 70
+      correct_option_id: "verify-independently"
+    feedback:
+      correct: "Verify through a trusted channel rather than the message link."
+      incorrect: "Do not use links or contact details supplied by a suspicious message."

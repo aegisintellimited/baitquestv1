@@ -1,0 +1,42 @@
+content_schema_version: "0.1"
+id: "sort-the-signals"
+version: "1.0.0"
+content_license: "CC-BY-4.0"
+title: "Sort the Signals"
+description: "Classify two fictional messages using the evidence available."
+estimated_minutes: 3
+learning_objectives:
+  - "Recognise pressure and urgency in suspicious messages"
+  - "Distinguish a suspicious request from a routine notification"
+start_scene_id: "classify-messages"
+scenes:
+  - id: "classify-messages"
+    type: "challenge"
+    title: "Sort the messages"
+    body: "Drag each message into the category that best fits. You can also select an item and then select a category using the keyboard."
+    asset_id: "message-cards"
+    interactions:
+      - id: "classify-message-cards"
+        type: "drag_and_drop"
+        prompt: "Place each message in Suspicious or Routine."
+        asset_id: "message-cards"
+        items:
+          - id: "message-a"
+            label: "Your account will be blocked in 30 minutes. Use this link now."
+          - id: "message-b"
+            label: "Your monthly statement is ready to view in the official banking app."
+        zones:
+          - id: "suspicious"
+            label: "Suspicious"
+            accepts_multiple: true
+          - id: "routine"
+            label: "Routine"
+            accepts_multiple: true
+        submission:
+          allow_unplaced_items: false
+          allow_multiple_items_per_zone: true
+    next_scene_id: "mission-complete"
+  - id: "mission-complete"
+    type: "terminal"
+    title: "Classification complete"
+    body: "Review the feedback to see which clues mattered."

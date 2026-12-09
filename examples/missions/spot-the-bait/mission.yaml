@@ -1,0 +1,46 @@
+content_schema_version: "0.1"
+id: "spot-the-bait"
+version: "1.0.0"
+content_license: "CC-BY-4.0"
+title: "Spot the Bait"
+description: "Investigate a suspicious bank notification and choose a safe response."
+estimated_minutes: 4
+learning_objectives:
+  - "Identify suspicious sender information"
+  - "Recognise urgency and pressure tactics"
+  - "Choose a safe independent verification action"
+start_scene_id: "inspect-message"
+scenes:
+  - id: "inspect-message"
+    type: "investigation"
+    title: "Something doesn't look right"
+    body: "A message claims your bank account will be restricted today. Investigate it before deciding what to do."
+    asset_id: "suspicious-email"
+    interactions:
+      - id: "identify-red-flags"
+        type: "inspect"
+        prompt: "Select both areas you would investigate."
+        asset_id: "suspicious-email"
+        hotspots:
+          - id: "sender"
+            label: "Inspect the sender"
+            region: { x: 7, y: 19, width: 72, height: 10 }
+          - id: "urgent-text"
+            label: "Inspect the urgent wording"
+            region: { x: 7, y: 31, width: 85, height: 18 }
+      - id: "choose-response"
+        type: "single_choice"
+        prompt: "What should you do next?"
+        options:
+          - id: "click-link"
+            label: "Click the link to prevent account restriction"
+          - id: "verify-independently"
+            label: "Verify through the bank's official channel"
+          - id: "forward-message"
+            label: "Forward it to a colleague for confirmation"
+        response_required: true
+    next_scene_id: "mission-complete"
+  - id: "mission-complete"
+    type: "terminal"
+    title: "Investigation complete"
+    body: "Your choices have been recorded. Review the feedback to understand the warning signs."

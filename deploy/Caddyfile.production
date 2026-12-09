@@ -1,0 +1,40 @@
+# BaitQuest Production Caddyfile Template (For Organisation FQDN with HTTPS/TLS)
+#
+# When an organisation deploys BaitQuest under its corporate domain:
+# 1. Set BAITQUEST_DOMAIN in .env (e.g. BAITQUEST_DOMAIN=awareness.bank.example)
+# 2. Map standard ports 80 and 443 in docker-compose.yml
+# 3. Mount this file as /etc/caddy/Caddyfile
+#
+# Automated TLS Modes:
+# - ACME / Let's Encrypt: Default when a public domain is provided.
+# - Internal CA: Add 'tls internal' for internal network testing.
+# - Custom Certificates: Add 'tls /etc/caddy/certs/cert.pem /etc/caddy/certs/key.pem'
+
+{$BAITQUEST_DOMAIN} {
+	# Automatic HTTPS redirection and TLS termination handled by Caddy
+	encode gzip zstd
+
+	# Production Enterprise Security Headers
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self';"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
+	# Forward requests to internal runtime container
+	reverse_proxy runtime:8000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

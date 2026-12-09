@@ -1,0 +1,66 @@
+content_schema_version: "0.1"
+id: "was-that-really-you"
+version: "1.0.0"
+content_license: "CC-BY-4.0"
+title: "Was That Really You?"
+description: "Evaluate an urgent executive payment directive with revised beneficiary details and choose the safe verification and response path."
+estimated_minutes: 4
+learning_objectives:
+  - "Recognise business email compromise (BEC), lookalike domains, and executive impersonation indicators"
+  - "Understand that familiar names, photos, caller IDs, and AI-synthesized voices do not independently establish identity"
+  - "Independently verify sensitive financial requests through out-of-band corporate channels before altering payment instructions"
+  - "Enforce mandatory dual-control approvals and report payment fraud attempts promptly"
+start_scene_id: "inspect-executive-directive"
+scenes:
+  - id: "inspect-executive-directive"
+    type: "investigation"
+    title: "Urgent Executive Wire Request"
+    body: "An urgent payment directive has arrived in the Finance Operations queue, purportedly from the Chief Financial Officer, Mrs. Funke Adeyemi. The email instructs you to route ₦45,500,000 to a revised vendor bank account immediately, insists you bypass the usual dual-signoff committee review to avoid late penalties, and was followed by a realistic WhatsApp audio note. Examine the request and decide how to act."
+    asset_id: "executive-impersonation-email"
+    interactions:
+      - id: "identify-fraud-indicators"
+        type: "inspect"
+        prompt: "Identify all three critical indicators of executive impersonation and payment fraud in this communication."
+        asset_id: "executive-impersonation-email"
+        response_required: true
+        hotspots:
+          - id: "spoofed-sender-domain"
+            label: "Lookalike sender domain (apextrust-finance.com) impersonating the official bank domain"
+            region: { x: 4, y: 18, width: 92, height: 14 }
+          - id: "unverified-beneficiary-change"
+            label: "Unverified alteration of beneficiary name and bank account details from contract on file"
+            region: { x: 4, y: 44, width: 92, height: 17 }
+          - id: "bypass-approval-directive"
+            label: "Directive to bypass mandatory dual-control review under urgency and secrecy"
+            region: { x: 4, y: 65, width: 92, height: 16 }
+      - id: "verify-executive-identity"
+        type: "single_choice"
+        prompt: "How must you verify whether this payment request genuinely originated from the CFO?"
+        response_required: true
+        options:
+          - id: "call-provided-assistant-phone"
+            label: "Call the private executive assistant number (+234 809 555 0199) provided in the email"
+          - id: "trust-ai-voice-note"
+            label: "Trust the WhatsApp voice note since the vocal pitch and cadence match Mrs. Adeyemi's voice"
+          - id: "independent-corporate-verification"
+            label: "Independently contact the CFO via her known internal corporate extension, official workplace directory number, or in person"
+          - id: "reply-to-email-asking-confirmation"
+            label: "Reply to the email asking the sender to re-confirm the account details before disbursing"
+      - id: "respond-to-payment-request"
+        type: "single_choice"
+        prompt: "What immediate action must you take regarding the requested ₦45,500,000 transaction?"
+        response_required: true
+        options:
+          - id: "withhold-and-report-incident"
+            label: "Place the payment on immediate hold, require formal out-of-band vendor callback and dual sign-off, and report the BEC attempt to InfoSec / Fraud Prevention"
+          - id: "pay-initial-tranche"
+            label: "Disburse an initial ₦5,000,000 advance to meet the deadline while waiting for dual-signoff confirmation"
+          - id: "wire-to-original-account"
+            label: "Wire the full amount immediately, but send it to the vendor's original registered bank account instead of the new one"
+          - id: "forward-to-public-teams-channel"
+            label: "Forward the email to the general Finance Teams chat asking colleagues if anyone knows about this new bank account"
+    next_scene_id: "mission-complete"
+  - id: "mission-complete"
+    type: "terminal"
+    title: "Payment Fraud Defeated"
+    body: "Your actions have been recorded. Review the technical feedback to reinforce the identity verification and financial dual-control principles that safeguard corporate assets against executive impersonation."

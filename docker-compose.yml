@@ -1,0 +1,63 @@
+services:
+  runtime:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: baitquest-runtime:latest
+    container_name: baitquest-runtime
+    restart: unless-stopped
+    user: "10001:10001"
+    security_opt:
+      - "no-new-privileges:true"
+    environment:
+      - BAITQUEST_ENV=${BAITQUEST_ENV:-development}
+      - BAITQUEST_OPERATOR_API_KEY=${BAITQUEST_OPERATOR_API_KEY:-dev-operator-key-insecure}
+      - BAITQUEST_DB_PATH=${BAITQUEST_DB_PATH:-/app/runtime/data/baitquest.db}
+      - BAITQUEST_BACKUP_DIR=${BAITQUEST_BACKUP_DIR:-/app/runtime/data/backups}
+      - BAITQUEST_MISSIONS_DIR=${BAITQUEST_MISSIONS_DIR:-/app/examples/missions}
+      - BAITQUEST_LOG_LEVEL=${BAITQUEST_LOG_LEVEL:-info}
+      - BAITQUEST_OIDC_GOOGLE_CLIENT_ID=${BAITQUEST_OIDC_GOOGLE_CLIENT_ID:-}
+      - BAITQUEST_OIDC_GOOGLE_CLIENT_SECRET=${BAITQUEST_OIDC_GOOGLE_CLIENT_SECRET:-}
+      - BAITQUEST_OIDC_GOOGLE_REDIRECT_URI=${BAITQUEST_OIDC_GOOGLE_REDIRECT_URI:-}
+      - BAITQUEST_SESSION_SECRET=${BAITQUEST_SESSION_SECRET:-}
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - baitquest-data:/app/runtime/data
+      - ./examples/missions:/app/examples/missions:ro
+    expose:
+      - "8000"
+    networks:
+      - baitquest-net
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1024M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').getcode() == 200 else 1)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+# The standalone BaitQuest Caddy service (port 8080) was retired when public
+# ingress was migrated to the shared AegisIntel Product Lab gateway
+# (aeg8-portal-caddy-1). HTTPS is now served at https://play.baitcheck.io/
+# via the shared gateway. The runtime remains reachable on baitquest-net.
+# See aeg8-portal/docs/GATEWAY_OPERATIONS.md for gateway operations.
+
+networks:
+  baitquest-net:
+    name: baitquest-net
+    driver: bridge
+
+volumes:
+  baitquest-data:
+    name: baitquest-data
+# caddy-data and caddy-config volumes were created by the retired standalone
+# Caddy service. They are preserved on the host for the retention window
+# documented in docs/operations/deployment-and-recovery.md and may be
+# removed once that window has elapsed.

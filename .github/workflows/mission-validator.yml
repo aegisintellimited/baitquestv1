@@ -1,0 +1,45 @@
+name: Mission package validator
+
+on:
+  pull_request:
+  push:
+    branches: [main, "feat/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  validator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependencies
+        run: python -m pip install -r tools/mission-validator/requirements.txt
+      - name: Run validator tests
+        run: python -m unittest discover -s tools/mission-validator/tests -v
+      - name: Validate reference missions
+        run: |
+          python tools/mission-validator/validate_mission.py examples/missions/spot-the-bait --json
+          python tools/mission-validator/validate_mission.py examples/missions/sort-the-signals --json
+      - name: Install runtime dependencies
+        run: python -m pip install -r runtime/requirements.txt
+      - name: Run runtime tests
+        run: python -m unittest discover -s runtime/tests -v
+      - name: Run mission packaging CLI tests
+        run: python -m unittest discover -s tools/mission-cli/tests -v
+      - name: Validate Docker Compose configuration
+        run: docker compose config -q
+
+      # AEG-398: validate Caddy configurations with the pinned version that
+      # matches the live deployment (same as the shared gateway).
+      - name: Validate BaitQuest Caddyfile (pinned caddy v2.11.4)
+        run: |
+          docker run --rm \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2.11.4 \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

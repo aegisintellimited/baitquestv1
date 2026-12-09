@@ -1,0 +1,10 @@
+assets:
+  - id: "message-cards"
+    path: "assets/message-cards.svg"
+    media_type: "image/svg+xml"
+    sha256: "04cf07da9ed897407f4194fc72ef5d3cd3676eadd3d11fc75abf9e6bad52636a"
+    licence: "CC-BY-4.0"
+    source: "Original fictional training artwork created for the BaitQuest reference package"
+    attribution: "BaitQuest reference package"
+    alt_text: "Two fictional message cards: one threatens account blocking, and one announces a monthly statement in the official app"
+    decorative: false

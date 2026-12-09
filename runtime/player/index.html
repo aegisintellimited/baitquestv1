@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BaitQuest Player — Interactive Mission Simulation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <span class="logo-shield">🛡️</span>
+        <div>
+          <h1>BaitQuest</h1>
+          <p class="tagline">Play Smart. Stay Secure.</p>
+        </div>
+      </div>
+      <div class="score-pill" id="scoreDisplay" style="display: none;">
+        <span>Score:</span> <strong id="scoreValue">0</strong> / 100
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Mission Selection View -->
+    <section id="missionSelectView" class="view-panel">
+      <h2>Available Missions</h2>
+      <p class="section-desc">Select an interactive cybersecurity awareness challenge to begin your simulation.</p>
+      <div id="missionList" class="cards-grid">
+        <p class="loading">Loading available missions...</p>
+      </div>
+    </section>
+
+    <!-- Active Mission Gameplay View -->
+    <section id="gameplayView" class="view-panel" style="display: none;">
+      <div class="mission-header-bar">
+        <div>
+          <span class="badge" id="missionBadge">Mission</span>
+          <h2 id="activeMissionTitle">Mission Title</h2>
+        </div>
+        <button id="abortBtn" class="btn btn-secondary">Exit Mission</button>
+      </div>
+
+      <div class="scene-container">
+        <div class="scene-meta">
+          <h3 id="sceneTitle">Scene Title</h3>
+          <p id="sceneBody" class="scene-body-text"></p>
+        </div>
+
+        <div id="assetContainer" class="asset-viewer" style="display: none;">
+          <img id="sceneAsset" src="" alt="Scenario Evidence" class="evidence-img">
+        </div>
+
+        <!-- Dynamic Interaction Container -->
+        <div id="interactionsContainer" class="interactions-area"></div>
+      </div>
+    </section>
+
+    <!-- Terminal Completion View -->
+    <section id="completionView" class="view-panel completion-panel" style="display: none;">
+      <div class="completion-card">
+        <div class="completion-icon">🏆</div>
+        <h2>Mission Complete!</h2>
+        <p id="completionSummary" class="completion-summary"></p>
+        
+        <div class="score-summary-box">
+          <div class="score-metric">
+            <span class="metric-label">Raw Points</span>
+            <span class="metric-value" id="finalRawScore">0</span>
+          </div>
+          <div class="score-metric highlight">
+            <span class="metric-label">Final Score</span>
+            <span class="metric-value" id="finalNormScore">0%</span>
+          </div>
+        </div>
+
+        <div class="objectives-box">
+          <h4>Key Learning Outcomes:</h4>
+          <ul id="completionObjectives"></ul>
+        </div>
+
+        <button id="returnSelectBtn" class="btn btn-primary">Choose Another Mission</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>AegisIntel Cybersecurity & Data-Protection Awareness Simulation Platform</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="100%" height="100%">
+  <!-- Window Background -->
+  <rect width="800" height="520" fill="#0f172a" rx="10" />
+  <rect x="15" y="15" width="770" height="490" fill="#1e293b" rx="8" stroke="#334155" stroke-width="2" />
+
+  <!-- Window Header / Title Bar -->
+  <path d="M 15 23 C 15 18 19 15 24 15 L 776 15 C 781 15 785 18 785 23 L 785 55 L 15 55 Z" fill="#0f172a" />
+  <circle cx="35" cy="35" r="6" fill="#ef4444" />
+  <circle cx="53" cy="35" r="6" fill="#f59e0b" />
+  <circle cx="71" cy="35" r="6" fill="#10b981" />
+  <text x="100" y="40" fill="#cbd5e1" font-family="sans-serif" font-size="14" font-weight="bold">Apex Trust Mail — Sent Message View (Internal &amp; External Dispatch)</text>
+
+  <!-- Warning Banner Bar -->
+  <rect x="25" y="65" width="750" height="34" fill="#7f1d1d" rx="4" stroke="#b91c1c" stroke-width="1" />
+  <text x="40" y="87" fill="#fecaca" font-family="sans-serif" font-size="12" font-weight="bold">⚠️ NOTICE: EMAIL DISPATCHED TO RECIPIENT OUTSIDE APEX TRUST CORPORATE TENANT</text>
+
+  <!-- Email Sender & Timestamp -->
+  <text x="40" y="125" fill="#94a3b8" font-family="sans-serif" font-size="12">From:</text>
+  <text x="85" y="125" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="600">Kemi Adeyemi &lt;kemi.adeyemi@apextrustbank.ng&gt; (Commercial Relationship Management)</text>
+  <text x="640" y="125" fill="#94a3b8" font-family="sans-serif" font-size="11">Today, 14:32 (Sent)</text>
+
+  <!-- Hotspot 1 Region: Recipient Field with Autocomplete Error -->
+  <rect x="32" y="140" width="736" height="78" fill="#182234" rx="6" stroke="#ef4444" stroke-width="2" stroke-dasharray="6,4" />
+  <rect x="42" y="148" width="135" height="20" fill="#ef4444" rx="3" />
+  <text x="48" y="162" fill="#ffffff" font-family="sans-serif" font-size="10" font-weight="bold">EXTERNAL RECIPIENT</text>
+  
+  <text x="188" y="163" fill="#f8fafc" font-family="sans-serif" font-size="13" font-weight="bold">To: Tunde Bakare &lt;tunde.bakare@logisticspartners.com&gt;</text>
+  <text x="45" y="193" fill="#f87171" font-family="sans-serif" font-size="11" font-style="italic">⚠️ Autocomplete error: Selected external vendor domain instead of internal colleague (tunde.bakare@apextrustbank.ng - Credit Risk)</text>
+  <text x="45" y="208" fill="#38bdf8" font-family="sans-serif" font-size="10" font-weight="bold">EVIDENCE 1: UNINTENDED EXTERNAL DISCLOSURE (POTENTIAL DATA BREACH)</text>
+
+  <!-- Subject Field -->
+  <text x="40" y="242" fill="#94a3b8" font-family="sans-serif" font-size="12">Subject:</text>
+  <text x="95" y="242" fill="#f8fafc" font-family="sans-serif" font-size="12" font-weight="600">FWD: URGENT — Loan Application Portfolio &amp; Financials: Mr. Chidi Okafor</text>
+
+  <!-- Hotspot 2 Region: Confidential Customer Document Attachment -->
+  <rect x="32" y="260" width="736" height="90" fill="#182234" rx="6" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,4" />
+  
+  <!-- PDF Chip -->
+  <rect x="45" y="272" width="42" height="42" fill="#dc2626" rx="4" />
+  <text x="53" y="298" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="bold">PDF</text>
+  
+  <text x="98" y="288" fill="#f8fafc" font-family="sans-serif" font-size="13" font-weight="bold">Customer_Loan_Statement_Confidential_Okafor_Chidi.pdf</text>
+  <text x="475" y="288" fill="#94a3b8" font-family="sans-serif" font-size="11">(2.4 MB • Password Protected: NO)</text>
+  <text x="98" y="308" fill="#fbbf24" font-family="sans-serif" font-size="11">Classified: Highly Confidential Customer Information</text>
+  <text x="98" y="324" fill="#cbd5e1" font-family="sans-serif" font-size="10">Exposed Personal Data: Fictional Customer BVN (222****891), Account 0124893102, Tax Records &amp; Net Worth Statement</text>
+  <text x="45" y="342" fill="#38bdf8" font-family="sans-serif" font-size="10" font-weight="bold">EVIDENCE 2: SENSITIVE CUSTOMER FINANCIAL &amp; IDENTIFYING DATA EXPOSED</text>
+
+  <!-- Email Body Preview Container -->
+  <rect x="32" y="365" width="736" height="125" fill="#0f172a" rx="6" stroke="#334155" stroke-width="1" />
+  <text x="45" y="390" fill="#94a3b8" font-family="sans-serif" font-size="12">Message Body Preview:</text>
+  <text x="45" y="415" fill="#e2e8f0" font-family="sans-serif" font-size="12">Hi Tunde,</text>
+  <text x="45" y="438" fill="#e2e8f0" font-family="sans-serif" font-size="12">Following our morning discussion, attached is the complete credit application pack and audited statements</text>
+  <text x="45" y="458" fill="#e2e8f0" font-family="sans-serif" font-size="12">for Mr. Chidi Okafor. Kindly accelerate committee review ahead of the 3:00 PM sitting.</text>
+  <text x="45" y="478" fill="#64748b" font-family="sans-serif" font-size="11">Regards, Kemi Adeyemi | Apex Trust Bank Nigeria</text>
+</svg>

@@ -1,0 +1,10 @@
+assets:
+  - id: "usb-drive-visual"
+    path: "assets/usb-drive-visual.svg"
+    media_type: "image/svg+xml"
+    sha256: "5c739f42f6ff9ed966930d30b43d5992be807e95ec5e83a624774e742c35522b"
+    licence: "CC-BY-4.0"
+    source: "BaitQuest Original Content"
+    attribution: "AegisIntel Limited"
+    alt_text: "Unattended unbranded USB flash drive found in breakroom labeled Confidential Q4 Executive Compensation"
+    decorative: false

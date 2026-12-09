@@ -1,0 +1,29 @@
+mission_id: "the-unknown-usb"
+mission_version: "1.0.0"
+scoring:
+  max_raw_score: 100
+  normalization: "linear_to_100"
+  unanswered_policy: "zero_for_interaction"
+interactions:
+  identify-usb-risks:
+    response_type: "evidence_ids"
+    scoring:
+      mode: "all_required"
+      points: 30
+      required_evidence_ids: ["untrusted-hardware", "curiosity-lure"]
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: "Well spotted. The unverified hardware origin and the provocative compensation title are classic hallmarks of a USB baiting attack."
+      partial: "Look at both the unknown origin of the device and how the label attempts to manipulate human curiosity."
+      incorrect: "Examine both the hardware itself (no known provenance) and the label (a targeted curiosity lure designed to induce clicks)."
+  choose-action:
+    response_type: "option_id"
+    scoring:
+      mode: "single_correct"
+      points: 70
+      correct_option_id: "report-to-security"
+    feedback:
+      correct: "Correct. Never plug unknown removable media into any device. Some malicious USB devices can impersonate keyboards and send unauthorised keystrokes (a BadUSB-style attack); purpose-built USB Killer devices are a separate threat designed to cause electrical damage. These are different attack mechanisms, not typical effects of every malicious flash drive. Surrender the device to IT Security for handling under the organisation's approved procedure."
+      incorrect: "Never insert untrusted USB media into any device, including an offline machine. Some devices can impersonate keyboards and send unauthorised keystrokes; separate purpose-built devices can cause electrical damage. These are distinct threats. Throwing the device away may leave it accessible to others. Report it to IT Security and follow the organisation's approved handling procedure."
