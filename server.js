@@ -27,6 +27,10 @@ import {
   resolveParticipantFromRequest,
 } from './server/pilotRoutes.js';
 import {
+  createBaitCheckRouter,
+  emitBaitCheckMissionEvent,
+} from './server/baitcheckBridge.js';
+import {
   SESSION_COOKIE_NAME,
   STATE_COOKIE_NAME,
   consumeOAuthState,
@@ -56,7 +60,14 @@ const HOST = '0.0.0.0';
 
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '2mb' }));
+app.use(
+  express.json({
+    limit: '2mb',
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(cookieParser());
 
 // Baseline security headers (Caddy adds HSTS & CSP in production)
@@ -150,6 +161,7 @@ app.use('/api/operator', createOperatorRouter());
 // 4. Player Session, Invitations & Progression
 // ==========================================
 app.use('/api/player', createPlayerRouter());
+app.use('/api/integrations/baitcheck', createBaitCheckRouter());
 
 // ==========================================
 // 5. Server-Authoritative Mission Engine API
@@ -227,6 +239,15 @@ app.post('/api/attempts/:attemptId/interactions/:interactionId/responses', (req,
       idempotencyKey: idempotencyKey ? String(idempotencyKey) : null,
       requesterParticipantId: resolved?.participant?.participant_id || null,
     });
+
+    if (result?.mission_completed && !result?.replayed && resolved?.participant?.participant_id) {
+      void emitBaitCheckMissionEvent({
+        participantId: resolved.participant.participant_id,
+        attemptId: req.params.attemptId,
+        normalizedScore: result.normalized_score,
+        progression: result.progression,
+      });
+    }
 
     return res.json(result);
   } catch (err) {
