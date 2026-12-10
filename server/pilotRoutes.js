@@ -3,7 +3,11 @@ import express from 'express';
 import { createOnlineBackup, getDb, listBackups, withTransaction } from './db.js';
 import { listAuditEvents, recordAuditEvent, verifyAuditChain } from './audit.js';
 import { requireAdminAuth } from './adminAuth.js';
-import { getMissionPackage, listPublicMissions } from './missionEngine.js';
+import {
+  getMissionPackage,
+  listPublicMissions,
+  reconcileExpiredAttemptsForParticipant,
+} from './missionEngine.js';
 import { getAnnualLeaderboard, getParticipantProgression } from './progression.js';
 import {
   CHALLENGE_FREQUENCIES,
@@ -150,6 +154,40 @@ export function parseCsvText(text) {
   return { headers, records };
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function normalizeOptionalEmail(raw) {
+  if (raw === undefined || raw === null) return { email: null, valid: true };
+  const cleaned = String(raw).trim().toLowerCase();
+  if (!cleaned) return { email: null, valid: true };
+  if (cleaned.length > 254 || !EMAIL_REGEX.test(cleaned)) {
+    return { email: null, valid: false };
+  }
+  return { email: cleaned, valid: true };
+}
+
+function getParticipantResolvedEmail(db, participantId) {
+  const row = db
+    .prepare(
+      `SELECT COALESCE(
+         NULLIF((
+           SELECT pi.email
+           FROM participant_identities pi
+           WHERE pi.participant_id = p.participant_id
+             AND pi.email IS NOT NULL
+             AND pi.email != ''
+           ORDER BY pi.last_authenticated_at DESC
+           LIMIT 1
+         ), ''),
+         p.email
+       ) AS email
+       FROM participants p
+       WHERE p.participant_id = ?`
+    )
+    .get(participantId);
+  return row?.email || null;
+}
+
 export function resolveParticipantFromRequest(req) {
   const db = getDb();
   let rawToken = null;
@@ -167,7 +205,19 @@ export function resolveParticipantFromRequest(req) {
     .prepare(
       `SELECT s.session_id, s.expires_at, s.revoked_at,
               p.participant_id, p.organisation_id, p.external_id, p.full_name,
-              p.display_alias, p.department, p.business_unit, p.status
+              p.display_alias, p.department, p.business_unit, p.status,
+              COALESCE(
+                NULLIF((
+                  SELECT pi.email
+                  FROM participant_identities pi
+                  WHERE pi.participant_id = p.participant_id
+                    AND pi.email IS NOT NULL
+                    AND pi.email != ''
+                  ORDER BY pi.last_authenticated_at DESC
+                  LIMIT 1
+                ), ''),
+                p.email
+              ) AS email
        FROM participant_sessions s
        JOIN participants p ON p.participant_id = s.participant_id
        WHERE s.session_id = ?`
@@ -191,6 +241,7 @@ export function resolveParticipantFromRequest(req) {
       external_id: row.external_id,
       full_name: row.full_name,
       display_alias: row.display_alias,
+      email: row.email || null,
       department: row.department,
       business_unit: row.business_unit,
       status: row.status,
@@ -704,8 +755,10 @@ export function createOperatorRouter() {
     }
     if (req.query.q) {
       const like = `%${String(req.query.q).trim()}%`;
-      clauses.push('(p.external_id LIKE ? OR p.full_name LIKE ? OR p.display_alias LIKE ? OR p.department LIKE ?)');
-      params.push(like, like, like, like);
+      clauses.push(
+        `(p.external_id LIKE ? OR p.full_name LIKE ? OR p.display_alias LIKE ? OR p.department LIKE ? OR p.email LIKE ? OR EXISTS (SELECT 1 FROM participant_identities pi WHERE pi.participant_id = p.participant_id AND pi.email LIKE ?))`
+      );
+      params.push(like, like, like, like, like, like);
     }
 
     const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
@@ -715,6 +768,10 @@ export function createOperatorRouter() {
     const items = db
       .prepare(
         `SELECT p.*,
+          COALESCE(
+            NULLIF((SELECT pi.email FROM participant_identities pi WHERE pi.participant_id = p.participant_id AND pi.email IS NOT NULL AND pi.email != '' ORDER BY pi.last_authenticated_at DESC LIMIT 1), ''),
+            p.email
+          ) AS resolved_email,
           (SELECT COUNT(*) FROM participant_identities pi WHERE pi.participant_id = p.participant_id) AS identity_count,
           (SELECT COUNT(*) FROM participant_identities pi WHERE pi.participant_id = p.participant_id AND pi.provider = 'google') AS google_identity_count,
           (SELECT COUNT(*) FROM participant_invitations inv WHERE inv.participant_id = p.participant_id AND inv.consumed_at IS NULL AND inv.revoked_at IS NULL AND inv.expires_at > ?) AS active_invite_count,
@@ -726,8 +783,9 @@ export function createOperatorRouter() {
          LIMIT ? OFFSET ?`
       )
       .all(new Date().toISOString(), ...params, limit, offset)
-      .map((r) => ({
+      .map(({ resolved_email, ...r }) => ({
         ...r,
+        email: resolved_email || null,
         claimed: Number(r.identity_count || 0) > 0,
         google_linked: Number(r.google_identity_count || 0) > 0,
         active_invite_count: Number(r.active_invite_count || 0),
@@ -762,6 +820,7 @@ export function createOperatorRouter() {
     const externalId = String(req.body?.external_id || '').trim();
     const fullName = String(req.body?.full_name || '').trim() || null;
     const displayAlias = String(req.body?.display_alias || '').trim() || null;
+    const emailParsed = normalizeOptionalEmail(req.body?.email);
     const department = String(req.body?.department || '').trim() || null;
     const businessUnit = String(req.body?.business_unit || '').trim() || null;
     const status = ['active', 'inactive', 'excluded'].includes(req.body?.status)
@@ -771,6 +830,9 @@ export function createOperatorRouter() {
     if (!externalId || externalId.length > 100) {
       return res.status(400).json({ error: 'external_id is required (max 100 chars).' });
     }
+    if (!emailParsed.valid) {
+      return res.status(400).json({ error: 'Please provide a valid email address.' });
+    }
 
     const now = new Date().toISOString();
     const participantId = `part_${crypto.randomUUID()}`;
@@ -779,14 +841,15 @@ export function createOperatorRouter() {
       db.prepare(
         `INSERT INTO participants (
           participant_id, organisation_id, external_id, full_name, display_alias,
-          department, business_unit, status, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          email, department, business_unit, status, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).run(
         participantId,
         org.organisation_id,
         externalId,
         fullName,
         displayAlias,
+        emailParsed.email,
         department,
         businessUnit,
         status,
@@ -807,7 +870,12 @@ export function createOperatorRouter() {
       const created = db
         .prepare('SELECT * FROM participants WHERE participant_id = ?')
         .get(participantId);
-      return res.status(201).json({ participant: created });
+      return res.status(201).json({
+        participant: {
+          ...created,
+          email: getParticipantResolvedEmail(db, participantId),
+        },
+      });
     } catch (err) {
       if (/UNIQUE constraint failed/i.test(err.message)) {
         return res.status(409).json({ error: `Participant with external_id '${externalId}' already exists.` });
@@ -823,12 +891,45 @@ export function createOperatorRouter() {
       .get(req.params.participantId);
     if (!existing) return res.status(404).json({ error: 'Participant not found.' });
 
+    const existingEmail = getParticipantResolvedEmail(db, existing.participant_id);
+    if (req.body?.email !== undefined) {
+      const requestedEmail = String(req.body.email ?? '').trim().toLowerCase();
+      if (requestedEmail !== String(existingEmail || '').trim().toLowerCase()) {
+        return res.status(400).json({ error: 'Participant email address cannot be changed.' });
+      }
+    }
+
+    const externalId =
+      req.body?.external_id !== undefined
+        ? String(req.body.external_id || '').trim()
+        : existing.external_id;
+    if (!externalId || externalId.length > 100) {
+      return res.status(400).json({ error: 'Employee number (external_id) is required (max 100 chars).' });
+    }
+    if (externalId !== existing.external_id) {
+      const conflict = db
+        .prepare(
+          'SELECT participant_id FROM participants WHERE organisation_id = ? AND external_id = ? AND participant_id != ?'
+        )
+        .get(existing.organisation_id, externalId, existing.participant_id);
+      if (conflict) {
+        return res.status(409).json({ error: `Employee number '${externalId}' already exists.` });
+      }
+    }
+
     const fullName =
       req.body?.full_name !== undefined ? String(req.body.full_name || '').trim() || null : existing.full_name;
     const displayAlias =
       req.body?.display_alias !== undefined
         ? String(req.body.display_alias || '').trim() || null
         : existing.display_alias;
+    if (fullName && fullName.length > 150) {
+      return res.status(400).json({ error: 'Full name must be 150 characters or fewer.' });
+    }
+    if (displayAlias && displayAlias.length > 100) {
+      return res.status(400).json({ error: 'Username must be 100 characters or fewer.' });
+    }
+
     const department =
       req.body?.department !== undefined
         ? String(req.body.department || '').trim() || null
@@ -847,9 +948,18 @@ export function createOperatorRouter() {
     withTransaction((tx) => {
       tx.prepare(
         `UPDATE participants
-         SET full_name = ?, display_alias = ?, department = ?, business_unit = ?, status = ?, updated_at = ?
+         SET external_id = ?, full_name = ?, display_alias = ?, department = ?, business_unit = ?, status = ?, updated_at = ?
          WHERE participant_id = ?`
-      ).run(fullName, displayAlias, department, businessUnit, status, now, existing.participant_id);
+      ).run(
+        externalId,
+        fullName,
+        displayAlias,
+        department,
+        businessUnit,
+        status,
+        now,
+        existing.participant_id
+      );
 
       // Immediately revoke active sessions & pending invitations if participant is deactivated or excluded
       let revokedInvites = 0;
@@ -882,7 +992,9 @@ export function createOperatorRouter() {
         targetType: 'participant',
         targetId: existing.participant_id,
         metadata: {
-          external_id: existing.external_id,
+          previous_external_id: existing.external_id,
+          external_id: externalId,
+          display_alias: displayAlias,
           previous_status: existing.status,
           status,
           department,
@@ -894,7 +1006,12 @@ export function createOperatorRouter() {
     const updated = db
       .prepare('SELECT * FROM participants WHERE participant_id = ?')
       .get(existing.participant_id);
-    return res.json({ participant: updated });
+    return res.json({
+      participant: {
+        ...updated,
+        email: getParticipantResolvedEmail(db, existing.participant_id),
+      },
+    });
   });
 
   router.delete('/participants/:participantId', (req, res) => {
@@ -959,12 +1076,13 @@ export function createOperatorRouter() {
   // --- CSV Template & Transactional Import ---
   router.get('/participants/csv-template', (_req, res) => {
     const csv = toCsv(
-      ['external_id', 'full_name', 'display_alias', 'department', 'business_unit', 'status'],
+      ['external_id', 'full_name', 'display_alias', 'email', 'department', 'business_unit', 'status'],
       [
         {
           external_id: 'EMP-1001',
           full_name: 'Ada Lovelace',
           display_alias: 'Ada',
+          email: 'ada@company.com',
           department: 'Engineering',
           business_unit: 'Core Banking',
           status: 'active',
@@ -1019,11 +1137,18 @@ export function createOperatorRouter() {
         continue;
       }
 
+      const emailParsed = normalizeOptionalEmail(rec.email);
+      if (!emailParsed.valid) {
+        errors.push({ row: rec._rowNumber, external_id: extId, error: `Invalid email '${rec.email}'` });
+        continue;
+      }
+
       validRows.push({
         row: rec._rowNumber,
         external_id: extId,
         full_name: rec.full_name || null,
         display_alias: rec.display_alias || null,
+        email: emailParsed.email,
         department: rec.department || null,
         business_unit: rec.business_unit || null,
         status,
@@ -1067,8 +1192,8 @@ export function createOperatorRouter() {
         const insertStmt = tx.prepare(
           `INSERT INTO participants (
             participant_id, organisation_id, external_id, full_name, display_alias,
-            department, business_unit, status, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            email, department, business_unit, status, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         );
 
         let created = 0;
@@ -1084,6 +1209,7 @@ export function createOperatorRouter() {
             row.external_id,
             row.full_name,
             row.display_alias,
+            row.email,
             row.department,
             row.business_unit,
             row.status,
@@ -1138,6 +1264,14 @@ export function createOperatorRouter() {
     const invitationId = `inv_${crypto.randomUUID()}`;
 
     const inviteMeta = withTransaction((tx) => {
+      if (email && !participant.email) {
+        tx.prepare('UPDATE participants SET email = ?, updated_at = ? WHERE participant_id = ?').run(
+          email,
+          now.toISOString(),
+          participant.participant_id
+        );
+      }
+
       // Revoke any prior unconsumed invitations for this participant on reissue
       const revoked = tx.prepare(
         'UPDATE participant_invitations SET revoked_at = ? WHERE participant_id = ? AND consumed_at IS NULL AND revoked_at IS NULL'
@@ -2374,6 +2508,10 @@ export function createPlayerRouter() {
             ).run(now, verifiedEmail, inv.participant_id, canonicalIssuer, verifiedSub);
           }
 
+          tx.prepare(
+            "UPDATE participants SET email = COALESCE(NULLIF(email, ''), ?), updated_at = ? WHERE participant_id = ?"
+          ).run(verifiedEmail, now, inv.participant_id);
+
           recordAuditEvent({
             db: tx,
             actorType: 'participant',
@@ -2411,6 +2549,10 @@ export function createPlayerRouter() {
               verifiedEmail,
               identity.identity_id
             );
+
+            tx.prepare(
+              "UPDATE participants SET email = COALESCE(NULLIF(email, ''), ?), updated_at = ? WHERE participant_id = ?"
+            ).run(verifiedEmail, now, identity.participant_id);
 
             recordAuditEvent({
               db: tx,
@@ -2586,6 +2728,14 @@ export function createPlayerRouter() {
           now
         );
 
+        if (email) {
+          tx.prepare(
+            "UPDATE participants SET email = COALESCE(NULLIF(email, ''), ?), updated_at = ? WHERE participant_id = ?"
+          ).run(email, now, inv.participant_id);
+        }
+
+        const resolvedEmail = getParticipantResolvedEmail(tx, inv.participant_id) || email || null;
+
         const session = issueParticipantSession(tx, inv.participant_id, req);
 
         recordAuditEvent({
@@ -2605,6 +2755,7 @@ export function createPlayerRouter() {
             external_id: inv.external_id,
             full_name: inv.full_name,
             display_alias: inv.display_alias,
+            email: resolvedEmail,
             department: inv.department,
           },
           session,
@@ -2620,6 +2771,98 @@ export function createPlayerRouter() {
     } catch (err) {
       return res.status(err.statusCode || 500).json({ error: err.message });
     }
+  });
+
+  // Update authenticated player's own profile (username/display_alias, employee number/external_id, full_name; email is strictly read-only)
+  router.patch('/profile', (req, res) => {
+    const resolved = resolveParticipantFromRequest(req);
+    if (!resolved?.participant) {
+      return res.status(401).json({ error: 'Authentication required to edit your profile.' });
+    }
+
+    const db = getDb();
+    const p = resolved.participant;
+    const currentEmail = String(p.email || '').trim().toLowerCase();
+
+    if (req.body?.email !== undefined && req.body.email !== null) {
+      const requestedEmail = String(req.body.email).trim().toLowerCase();
+      if (requestedEmail !== currentEmail) {
+        return res.status(400).json({ error: 'Email address cannot be changed.' });
+      }
+    }
+
+    const nextDisplayAlias =
+      req.body?.display_alias !== undefined
+        ? String(req.body.display_alias || '').trim()
+        : p.display_alias || '';
+    if (!nextDisplayAlias || nextDisplayAlias.length > 100) {
+      return res.status(400).json({ error: 'Username is required (max 100 characters).' });
+    }
+
+    const nextExternalId =
+      req.body?.external_id !== undefined
+        ? String(req.body.external_id || '').trim()
+        : p.external_id;
+    if (!nextExternalId || nextExternalId.length > 100) {
+      return res.status(400).json({ error: 'Employee number is required (max 100 characters).' });
+    }
+
+    const nextFullName =
+      req.body?.full_name !== undefined
+        ? String(req.body.full_name || '').trim() || null
+        : p.full_name;
+    if (nextFullName && nextFullName.length > 150) {
+      return res.status(400).json({ error: 'Full name must be 150 characters or fewer.' });
+    }
+
+    if (nextExternalId !== p.external_id) {
+      const conflict = db
+        .prepare(
+          'SELECT participant_id FROM participants WHERE organisation_id = ? AND external_id = ? AND participant_id != ?'
+        )
+        .get(p.organisation_id, nextExternalId, p.participant_id);
+      if (conflict) {
+        return res.status(409).json({
+          error: `Employee number '${nextExternalId}' is already assigned to another profile.`,
+        });
+      }
+    }
+
+    const now = new Date().toISOString();
+    withTransaction((tx) => {
+      tx.prepare(
+        `UPDATE participants
+         SET display_alias = ?, external_id = ?, full_name = ?, updated_at = ?
+         WHERE participant_id = ?`
+      ).run(nextDisplayAlias, nextExternalId, nextFullName, now, p.participant_id);
+
+      recordAuditEvent({
+        db: tx,
+        actorType: 'participant',
+        actorId: p.participant_id,
+        action: 'participant.profile_updated',
+        targetType: 'participant',
+        targetId: p.participant_id,
+        metadata: {
+          previous_display_alias: p.display_alias,
+          display_alias: nextDisplayAlias,
+          previous_external_id: p.external_id,
+          external_id: nextExternalId,
+          full_name: nextFullName,
+        },
+      });
+    });
+
+    const updated = db
+      .prepare('SELECT participant_id, organisation_id, external_id, full_name, display_alias, department, business_unit, status FROM participants WHERE participant_id = ?')
+      .get(p.participant_id);
+
+    return res.json({
+      participant: {
+        ...updated,
+        email: getParticipantResolvedEmail(db, p.participant_id),
+      },
+    });
   });
 
   // Current player dashboard state (works both authenticated and in open preview mode)
@@ -2658,16 +2901,22 @@ export function createPlayerRouter() {
     }
 
     const p = resolved.participant;
+    reconcileExpiredAttemptsForParticipant(db, p.participant_id);
     const progression = getParticipantProgression(p.participant_id);
     const attempts = db
       .prepare(
         `SELECT attempt_id, mission_id, mission_version, mode, status,
-                raw_score, max_raw_score, normalized_score, created_at, completed_at
+                raw_score, max_raw_score, normalized_score,
+                time_limit_seconds, expires_at, timed_out, created_at, completed_at
          FROM attempts
          WHERE participant_id = ?
          ORDER BY created_at DESC`
       )
-      .all(p.participant_id);
+      .all(p.participant_id)
+      .map((a) => ({
+        ...a,
+        timed_out: Boolean(a.timed_out),
+      }));
 
     const assignments = db
       .prepare(

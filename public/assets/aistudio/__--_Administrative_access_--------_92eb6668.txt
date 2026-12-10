@@ -1,0 +1,72 @@
+oluleke@quantivis:~$ cd ~/aeg8-portal
+BAK="Caddyfile.bak-$(date +%Y%m%d-%H%M%S)"
+cp Caddyfile "$BAK"
+
+python3 - <<'PY'
+import re, pathlib
+p = pathlib.Path("Caddyfile")
+head, sep, tail = p.read_text().partition("accept.baitcheck.io")
+pattern = re.compile(
+    r"[ \t]*# -- Administrative access.*?"
+    r"handle @admin_paths\s*\{\s*respond\s+404\s*\}\n*",
+    re.S,
+)
+new_head, n = pattern.subn("", head, count=1)
+assert n == 1, "Could not find @admin_trusted/@admin_paths block in play.baitcheck.io"
+p.write_text(new_head + sep + tail)
+PY
+
+diff -u "$BAK" Caddyfile || true
+docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
+docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+--- Caddyfile.bak-20261210-150831       2026-12-10 15:08:31.519034245 +0000
++++ Caddyfile   2026-12-10 15:08:31.585039757 +0000
+@@ -24,37 +24,6 @@
+ play.baitcheck.io {
+        encode gzip zstd
+
+-       # -- Administrative access ------------------------------------------------
+-       # Operator and admin endpoints are served only to explicitly trusted source
+-       # addresses, over HTTPS, and still require the application's bearer token:
+-       # the gateway restriction is an additional layer, not a replacement.
+-       #
+-       # `remote_ip` is the TCP peer address. It is NOT derived from X-Forwarded-For
+-       # or any other request header, so it cannot be spoofed by a client, and the
+-       # control does not depend on the user-supplied Host header.
+-       #
+-       # The default allow-list is "originated on this host": loopback, this host's
+-       # own public address, and the Docker bridge gateways. Administrators reach it
+-       # by connecting to the server first (SSH), then requesting over HTTPS.
+-       # Office or VPN ranges are added to this one list when required.
+-       @admin_trusted {
+-               path /api/operator* /api/admin*
+-               remote_ip 127.0.0.1/32 ::1/128 213.111.130.14/32 172.17.0.1/32 172.18.0.1/32 172.19.0.1/32
+-       }
+-       handle @admin_trusted {
+-               reverse_proxy baitquest-runtime:8000 {
+-                       header_up Host {host}
+-                       header_up X-Real-IP {remote_host}
+-               }
+-       }
+-
+-       # Any other source requesting those paths gets the same answer the public
+-       # cleartext listener gives: 404, which does not confirm the routes exist.
+-       @admin_paths path /api/operator* /api/admin*
+-       handle @admin_paths {
+-               respond 404
+-       }
+-
+        # -- Public application ---------------------------------------------------
+        header {
+                X-Content-Type-Options "nosniff"
+2026/12/10 15:08:32.272 INFO    using config from file  {"file": "/etc/caddy/Caddyfile"}
+2026/12/10 15:08:32.281 INFO    adapted config to JSON  {"adapter": "caddyfile"}
+2026/12/10 15:08:32.285 INFO    http.auto_https server is listening only on the HTTPS port but has no TLS connection policies; adding one to enable TLS {"server_name": "srv0", "https_port": 443}
+2026/12/10 15:08:32.285 INFO    http.auto_https enabling automatic HTTP->HTTPS redirects        {"server_name": "srv0"}
+2026/12/10 15:08:32.287 INFO    http    servers shutting down with eternal grace period
+2026/12/10 15:08:32.287 INFO    tls.cache.maintenance   started background certificate maintenance      {"cache": "0x204ff6eaf900"}
+2026/12/10 15:08:32.287 INFO    tls.cache.maintenance   stopped background certificate maintenance      {"cache": "0x204ff6eaf900"}
+Valid configuration
+2026/12/10 15:08:32.697 INFO    using config from file  {"file": "/etc/caddy/Caddyfile"}
+2026/12/10 15:08:32.703 INFO    adapted config to JSON  {"adapter": "caddyfile"}
+oluleke@quantivis:~/aeg8-portal$

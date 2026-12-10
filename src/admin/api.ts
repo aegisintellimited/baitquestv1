@@ -25,6 +25,7 @@ export async function apiRequest<T>(
     method?: string;
     body?: unknown;
     headers?: Record<string, string>;
+    timeoutMs?: number;
   } = {}
 ): Promise<T> {
   const headers: Record<string, string> = {
@@ -42,17 +43,35 @@ export async function apiRequest<T>(
     bodyStr = JSON.stringify(options.body);
   }
 
-  const resp = await fetch(path, {
-    method: options.method || 'GET',
-    headers,
-    body: bodyStr,
-    credentials: 'include',
-  });
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? 12000;
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  let resp: Response;
+  try {
+    resp = await fetch(path, {
+      method: options.method || 'GET',
+      headers,
+      body: bodyStr,
+      credentials: 'include',
+      signal: controller.signal,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiError('Request timed out while contacting the BaitQuest server.', 0);
+    }
+    throw new ApiError(
+      err instanceof Error ? err.message : 'Network error contacting the BaitQuest server.',
+      0
+    );
+  } finally {
+    window.clearTimeout(timer);
+  }
 
   const data = await resp.json().catch(() => ({}));
   if (!resp.ok) {
     throw new ApiError(
-      typeof data?.error === 'string' ? data.error : `Request failed (${resp.status})`,
+      typeof data?.error === 'string' ? data.error : `Request failed (HTTP ${resp.status})`,
       resp.status,
       data
     );

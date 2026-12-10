@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
   AlertTriangle,
+  Clock,
   Info,
   ZoomIn,
   ZoomOut,
@@ -13,7 +14,7 @@ import {
   FileWarning,
   Check,
 } from 'lucide-react';
-import { playerRequest } from '../api';
+import { playerRequest, PlayerApiError } from '../api';
 import type {
   AttemptDetail,
   BadgeUnlock,
@@ -32,6 +33,22 @@ interface GameplayViewProps {
     earnedXp: XpAward[],
     unlockedBadges: BadgeUnlock[]
   ) => void;
+}
+
+function computeDeadlineMs(att: AttemptDetail): number | null {
+  if (!att.expires_at) return null;
+  const expMs = new Date(att.expires_at).getTime();
+  if (Number.isNaN(expMs)) return null;
+  const srvMs = att.server_now ? new Date(att.server_now).getTime() : Date.now();
+  const baseSrvMs = Number.isNaN(srvMs) ? Date.now() : srvMs;
+  return Date.now() + (expMs - baseSrvMs);
+}
+
+function formatCountdown(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayViewProps) {
@@ -56,6 +73,19 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [earnedXp, setEarnedXp] = useState<XpAward[]>([]);
   const [unlockedBadges, setUnlockedBadges] = useState<BadgeUnlock[]>([]);
+
+  // Countdown timer & automatic grading state
+  const [deadlineMs, setDeadlineMs] = useState<number | null>(() => computeDeadlineMs(initialAttempt));
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(() => {
+    const dl = computeDeadlineMs(initialAttempt);
+    return dl === null ? null : Math.max(0, Math.ceil((dl - Date.now()) / 1000));
+  });
+  const [autoGrading, setAutoGrading] = useState(false);
+  const expiryTriggeredRef = useRef(false);
+  const earnedXpRef = useRef<XpAward[]>([]);
+  const unlockedBadgesRef = useRef<BadgeUnlock[]>([]);
+  earnedXpRef.current = earnedXp;
+  unlockedBadgesRef.current = unlockedBadges;
 
   const playableScenes = useMemo(
     () => (attempt.mission.scenes || []).filter((s) => s.type !== 'terminal'),
@@ -94,8 +124,109 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
     interactions.length > 0 &&
     interactions.every((inter) => Boolean(attempt.submissions[inter.id]));
 
+  const mergeProgressionAndComplete = useCallback(
+    (
+      finalAttempt: AttemptDetail,
+      extraXp: XpAward[] = [],
+      extraBadges: BadgeUnlock[] = []
+    ) => {
+      const seenXp = new Set(earnedXpRef.current.map((x) => x.event_key));
+      const mergedXp = [
+        ...earnedXpRef.current,
+        ...extraXp.filter((x) => !seenXp.has(x.event_key)),
+      ];
+      const seenBadges = new Set(unlockedBadgesRef.current.map((b) => b.badge_id));
+      const mergedBadges = [
+        ...unlockedBadgesRef.current,
+        ...extraBadges.filter((b) => !seenBadges.has(b.badge_id)),
+      ];
+      onComplete(finalAttempt, mergedXp, mergedBadges);
+    },
+    [onComplete]
+  );
+
+  // If the attempt was already completed/timed out upon loading, go straight to debrief
+  useEffect(() => {
+    if (initialAttempt.status === 'completed') {
+      mergeProgressionAndComplete(initialAttempt);
+    }
+  }, [initialAttempt, mergeProgressionAndComplete]);
+
+  // Countdown tick & automatic server-authoritative grading at 00:00
+  useEffect(() => {
+    if (attempt.status !== 'active' || deadlineMs === null) return;
+    let cancelled = false;
+
+    const triggerAutoGrade = async () => {
+      setAutoGrading(true);
+      setSubmitError(null);
+      for (let retry = 0; retry < 4 && !cancelled; retry += 1) {
+        try {
+          const res = await playerRequest<{
+            expired: boolean;
+            attempt: AttemptDetail;
+            progression?: { xp_awarded: XpAward[]; badges_unlocked: BadgeUnlock[] };
+          }>(`/api/attempts/${encodeURIComponent(attempt.attempt_id)}/expire`, {
+            method: 'POST',
+          });
+          if (cancelled) return;
+          if (res.expired || res.attempt.status === 'completed') {
+            mergeProgressionAndComplete(
+              res.attempt,
+              res.progression?.xp_awarded || [],
+              res.progression?.badges_unlocked || []
+            );
+            return;
+          }
+          // Server clock may be a fraction of a second behind client; brief wait and re-check
+          if (res.attempt.expires_at && res.attempt.server_now) {
+            const nextDl = computeDeadlineMs(res.attempt);
+            if (nextDl !== null && nextDl - Date.now() > 2000) {
+              setDeadlineMs(nextDl);
+              expiryTriggeredRef.current = false;
+              setAutoGrading(false);
+              return;
+            }
+          }
+        } catch (err) {
+          if (cancelled) return;
+          setSubmitError(
+            err instanceof Error
+              ? err.message
+              : 'Time expired. Unable to reach grading server—retrying.'
+          );
+        }
+        await new Promise((r) => setTimeout(r, 650));
+      }
+      if (!cancelled) {
+        setAutoGrading(false);
+      }
+    };
+
+    const tick = () => {
+      const secs = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      setRemainingSeconds(secs);
+      if (secs <= 0 && !expiryTriggeredRef.current) {
+        expiryTriggeredRef.current = true;
+        void triggerAutoGrade();
+      }
+    };
+
+    tick();
+    const interval = window.setInterval(tick, 250);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [attempt.attempt_id, attempt.status, deadlineMs, mergeProgressionAndComplete]);
+
+  const timerExpiredOrLocked =
+    autoGrading ||
+    attempt.status !== 'active' ||
+    (remainingSeconds !== null && remainingSeconds <= 0);
+
   function toggleHotspot(interactionId: string, hotspotId: string) {
-    if (attempt.submissions[interactionId]) return;
+    if (attempt.submissions[interactionId] || timerExpiredOrLocked) return;
     setSelectedHotspots((prev) => {
       const current = new Set(prev[interactionId] || []);
       if (current.has(hotspotId)) current.delete(hotspotId);
@@ -105,7 +236,7 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
   }
 
   function assignDndItem(interactionId: string, itemId: string, zoneId: string) {
-    if (attempt.submissions[interactionId]) return;
+    if (attempt.submissions[interactionId] || timerExpiredOrLocked) return;
     setDndMaps((prev) => ({
       ...prev,
       [interactionId]: {
@@ -116,6 +247,7 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
   }
 
   async function handleSubmitInteraction(interaction: MissionInteraction) {
+    if (timerExpiredOrLocked) return;
     setSubmitError(null);
 
     let responsePayload: Record<string, unknown> = {};
@@ -164,6 +296,15 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
         }
       );
 
+      if (result.auto_graded_on_timeout && result.attempt) {
+        mergeProgressionAndComplete(
+          result.attempt,
+          result.progression?.xp_awarded || [],
+          result.progression?.badges_unlocked || []
+        );
+        return;
+      }
+
       if (result.progression?.xp_awarded?.length) {
         setEarnedXp((prev) => {
           const seen = new Set(prev.map((x) => x.event_key));
@@ -203,6 +344,19 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
         },
       }));
     } catch (err) {
+      if (err instanceof PlayerApiError && err.status === 409) {
+        try {
+          const latest = await playerRequest<AttemptDetail>(
+            `/api/attempts/${encodeURIComponent(attempt.attempt_id)}`
+          );
+          if (latest.status === 'completed') {
+            mergeProgressionAndComplete(latest);
+            return;
+          }
+        } catch {
+          // fall through to show error message
+        }
+      }
       setSubmitError(err instanceof Error ? err.message : 'Could not submit response.');
     } finally {
       setSubmittingId(null);
@@ -292,6 +446,47 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
         </div>
 
         <div className="flex items-center gap-6 shrink-0">
+          {remainingSeconds !== null && (
+            <div className="text-right pr-6 border-r border-slate-200 dark:border-slate-800">
+              <div
+                className={`inline-flex items-center justify-end gap-1 text-[11px] font-medium ${
+                  autoGrading || remainingSeconds <= 30
+                    ? 'text-rose-700 dark:text-rose-400'
+                    : remainingSeconds <= 60
+                    ? 'text-amber-700 dark:text-amber-400'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                {autoGrading || remainingSeconds <= 30 ? (
+                  <AlertTriangle className="w-3 h-3 shrink-0" />
+                ) : (
+                  <Clock className="w-3 h-3 shrink-0" />
+                )}
+                <span>
+                  {autoGrading
+                    ? 'Time up · Grading'
+                    : remainingSeconds <= 30
+                    ? 'Final seconds'
+                    : remainingSeconds <= 60
+                    ? 'Under 1 minute'
+                    : 'Time remaining'}
+                </span>
+              </div>
+              <div
+                aria-live="polite"
+                className={`text-lg font-bold font-mono tabular-nums ${
+                  autoGrading || remainingSeconds <= 30
+                    ? 'text-rose-700 dark:text-rose-400'
+                    : remainingSeconds <= 60
+                    ? 'text-amber-700 dark:text-amber-400'
+                    : 'text-slate-900 dark:text-slate-50'
+                }`}
+              >
+                {formatCountdown(remainingSeconds)}
+              </div>
+            </div>
+          )}
+
           <div className="text-right">
             <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               Live score
@@ -371,7 +566,7 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
                       <button
                         key={spot.id}
                         type="button"
-                        disabled={inspectSubmitted}
+                        disabled={inspectSubmitted || timerExpiredOrLocked}
                         aria-pressed={isSelected}
                         aria-label={spot.label}
                         title={spot.label}
@@ -486,7 +681,7 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
                           <button
                             key={spot.id}
                             type="button"
-                            disabled={Boolean(submitted)}
+                            disabled={Boolean(submitted) || timerExpiredOrLocked}
                             onMouseEnter={() => setHoveredHotspot(spot.id)}
                             onMouseLeave={() => setHoveredHotspot(null)}
                             onClick={() => toggleHotspot(inter.id, spot.id)}
@@ -516,11 +711,15 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
                     {!submitted && (
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={isBusy || timerExpiredOrLocked}
                         onClick={() => handleSubmitInteraction(inter)}
                         className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bq-btn-primary disabled:opacity-50 cursor-pointer"
                       >
-                        {isBusy ? 'Checking findings...' : 'Confirm Findings'}
+                        {autoGrading
+                          ? 'Grading mission...'
+                          : isBusy
+                          ? 'Checking findings...'
+                          : 'Confirm Findings'}
                       </button>
                     )}
                   </div>
@@ -541,7 +740,7 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
                             type="button"
                             role="radio"
                             aria-checked={chosen}
-                            disabled={Boolean(submitted)}
+                            disabled={Boolean(submitted) || timerExpiredOrLocked}
                             onClick={() =>
                               setSelectedOptions((prev) => ({ ...prev, [inter.id]: opt.id }))
                             }
@@ -569,11 +768,15 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
                     {!submitted && (
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={isBusy || timerExpiredOrLocked}
                         onClick={() => handleSubmitInteraction(inter)}
                         className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bq-btn-primary disabled:opacity-50 cursor-pointer"
                       >
-                        {isBusy ? 'Evaluating decision...' : 'Submit Decision'}
+                        {autoGrading
+                          ? 'Grading mission...'
+                          : isBusy
+                          ? 'Evaluating decision...'
+                          : 'Submit Decision'}
                       </button>
                     )}
                   </div>
@@ -683,7 +886,7 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
                                   <button
                                     key={z.id}
                                     type="button"
-                                    disabled={Boolean(submitted)}
+                                    disabled={Boolean(submitted) || timerExpiredOrLocked}
                                     onClick={() => assignDndItem(inter.id, item.id, z.id)}
                                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-default ${
                                       active
@@ -704,11 +907,15 @@ export function GameplayView({ initialAttempt, onExit, onComplete }: GameplayVie
                     {!submitted && (
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={isBusy || timerExpiredOrLocked}
                         onClick={() => handleSubmitInteraction(inter)}
                         className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bq-btn-primary disabled:opacity-50 cursor-pointer"
                       >
-                        {isBusy ? 'Checking classifications...' : 'Submit Classifications'}
+                        {autoGrading
+                          ? 'Grading mission...'
+                          : isBusy
+                          ? 'Checking classifications...'
+                          : 'Submit Classifications'}
                       </button>
                     )}
                   </div>

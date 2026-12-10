@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, CheckCircle2, RotateCcw, Trophy, ArrowLeft } from 'lucide-react';
+import { Award, CheckCircle2, RotateCcw, Trophy, ArrowLeft, Clock } from 'lucide-react';
 import type { AttemptDetail, BadgeUnlock, XpAward } from '../types';
 
 interface CompletionViewProps {
@@ -24,13 +24,15 @@ export function CompletionView({
   const terminalScene = (attempt.mission.scenes || []).find((s) => s.type === 'terminal');
   const totalXpGained = earnedXp.reduce((sum, x) => sum + x.xp_delta, 0);
   const scorePct = Math.round(attempt.normalized_score);
+  const timedOut = Boolean(attempt.timed_out);
 
-  const scoreVerdict =
-    scorePct >= 80
-      ? 'Strong security instincts'
-      : scorePct >= 50
-      ? 'Solid progress — review the takeaways below'
-      : 'Good learning run — replay in Practice to reinforce';
+  const scoreVerdict = timedOut
+    ? 'Automatically graded when the mission timer reached 00:00'
+    : scorePct >= 80
+    ? 'Strong security instincts'
+    : scorePct >= 50
+    ? 'Solid progress — review the takeaways below'
+    : 'Good learning run — replay in Practice to reinforce';
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -39,15 +41,23 @@ export function CompletionView({
           <div className="space-y-2">
             <p className="text-xs font-semibold bq-accent-text">
               {attempt.mode === 'practice'
-                ? 'Practice Run Complete · Official stats unchanged'
+                ? timedOut
+                  ? 'Practice Run · Time Expired · Auto-Graded'
+                  : 'Practice Run Complete · Official stats unchanged'
+                : timedOut
+                ? 'Official Mission · Time Expired · Auto-Graded'
                 : 'Official Mission Complete'}
             </p>
             <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-50">
-              {terminalScene?.title || 'Mission Complete'}
+              {timedOut
+                ? 'Time Expired — Auto-Graded'
+                : terminalScene?.title || 'Mission Complete'}
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              {terminalScene?.body ||
-                `You completed "${attempt.mission.title}". Review the key lessons below.`}
+              {timedOut
+                ? `The mission countdown for "${attempt.mission.title}" reached 00:00 before all decisions were submitted. Any tasks you submitted in time kept their earned score, and unsubmitted tasks received 0 pts.`
+                : terminalScene?.body ||
+                  `You completed "${attempt.mission.title}". Review the key lessons below.`}
             </p>
           </div>
 
@@ -63,6 +73,16 @@ export function CompletionView({
             </p>
           </div>
         </div>
+
+        {timedOut && (
+          <div className="rounded-xl border border-amber-200 dark:border-amber-800/80 bg-amber-50 dark:bg-amber-950/30 p-4 flex items-start gap-3 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
+            <Clock className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              Your official grade for this mission is final. You can use{' '}
+              <strong className="font-semibold">Replay in Practice</strong> below to walk through all remaining tasks without affecting official stats.
+            </span>
+          </div>
+        )}
 
         {/* Official XP & Unlocked Badges (when awarded) */}
         {(totalXpGained > 0 || unlockedBadges.length > 0) && (
@@ -141,7 +161,9 @@ export function CompletionView({
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                     <span className="capitalize text-slate-700 dark:text-slate-300">
-                      {sub.outcome === 'correct'
+                      {sub.response?.timed_out
+                        ? 'Timed out (auto-graded)'
+                        : sub.outcome === 'correct'
                         ? 'Correct'
                         : sub.outcome === 'partial'
                         ? 'Partially correct'

@@ -87,7 +87,7 @@ export function MissionControlView({
   // Map latest official attempt per mission
   const officialByMission = new Map<
     string,
-    { status: string; normalized_score: number; attempt_id: string }
+    { status: string; normalized_score: number; attempt_id: string; timed_out?: boolean }
   >();
   for (const att of attempts) {
     if (att.mode === 'official' && !officialByMission.has(att.mission_id)) {
@@ -362,7 +362,7 @@ export function MissionControlView({
                       {mission && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="tabular-nums">{mission.estimated_minutes} min</span>
+                          <span className="tabular-nums">{mission.estimated_minutes} min timed</span>
                         </>
                       )}
                     </div>
@@ -478,7 +478,7 @@ export function MissionControlView({
                           )}
                           <span className="inline-flex items-center gap-1 tabular-nums">
                             <Clock className="w-3.5 h-3.5 shrink-0" />
-                            {mission.estimated_minutes} min
+                            {mission.estimated_minutes} min timed
                           </span>
                           <span aria-hidden="true">·</span>
                           <span className="tabular-nums">
@@ -527,7 +527,9 @@ export function MissionControlView({
                     <div className="flex items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                       <span className="text-xs text-slate-500 dark:text-slate-400">
                         {isCompleted
-                          ? 'Official score recorded'
+                          ? official?.timed_out
+                            ? 'Auto-graded (time expired)'
+                            : 'Official score recorded'
                           : lockedFuture
                           ? `Unlocks ${unlockLabel || 'next period'}`
                           : 'Official +50 XP available'}

@@ -143,10 +143,15 @@ export function evaluateOfficialProgression(db, attemptRow) {
   const xpAwarded = [];
   const badgesUnlocked = [];
 
-  // 1. Participation XP (+10 once per official attempt once >= 1 submission exists)
+  const timedOut = Boolean(attemptRow.timed_out);
+
+  // 1. Participation XP (+10 once per official attempt once >= 1 genuine user submission exists)
   const subCount = Number(
     db
-      .prepare('SELECT COUNT(*) AS c FROM submissions WHERE attempt_id = ?')
+      .prepare(
+        `SELECT COUNT(*) AS c FROM submissions
+         WHERE attempt_id = ? AND response_json NOT LIKE '%"timed_out":true%'`
+      )
       .get(attemptRow.attempt_id)?.c || 0
   );
   if (subCount >= 1) {
@@ -160,8 +165,8 @@ export function evaluateOfficialProgression(db, attemptRow) {
     if (pAward) xpAwarded.push(pAward);
   }
 
-  // 2. Completion XP (+40 once per completed official attempt)
-  if (attemptRow.status === 'completed') {
+  // 2. Completion XP (+40 once per completed non-timed-out official attempt)
+  if (attemptRow.status === 'completed' && !timedOut) {
     const cAward = awardXpIdempotent(db, {
       participantId,
       seasonId,

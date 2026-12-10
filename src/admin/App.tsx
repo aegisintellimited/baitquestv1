@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertCircle,
   ExternalLink,
   Flag,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
+  RefreshCw,
   Settings,
   ShieldCheck,
   Sun,
   Users,
   X,
 } from 'lucide-react';
-import { apiRequest, setAdminToken } from './api';
+import { ApiError, apiRequest, setAdminToken } from './api';
 import { AuthFlows } from './components/AuthFlows';
 import { CampaignsView } from './components/CampaignsView';
 import { OverviewView } from './components/OverviewView';
@@ -32,6 +34,7 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ 
 export const App: React.FC = () => {
   const [status, setStatus] = useState<AuthStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<{ message: string; status?: number } | null>(null);
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [settingsSubTab, setSettingsSubTab] = useState<string>('organisation');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -58,9 +61,18 @@ export const App: React.FC = () => {
 
   async function refreshStatus() {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await apiRequest<AuthStatus>('/api/admin/auth/status');
       setStatus(res);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setLoadError({ message: err.message, status: err.status });
+      } else {
+        setLoadError({
+          message: err instanceof Error ? err.message : 'Unable to reach BaitQuest Admin API.',
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -99,10 +111,47 @@ export const App: React.FC = () => {
     setMobileNavOpen(false);
   }
 
-  if (loading || !status) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-sm text-slate-500 dark:text-slate-400">
         Loading BaitQuest Admin…
+      </div>
+    );
+  }
+
+  if (loadError || !status) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-4">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+              <AlertCircle className="w-5 h-5" />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Could not load BaitQuest Admin
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-400 break-words">
+                {loadError?.message || 'Admin API did not respond.'}
+              </p>
+              {loadError?.status === 404 && (
+                <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
+                  The reverse proxy returned 404 for <code className="font-mono">/api/admin/auth/status</code>. Ensure the gateway forwards <code className="font-mono">/api/admin/*</code> over HTTPS to <code className="font-mono">baitquest-runtime:8000</code>.
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => refreshStatus()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Retry
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

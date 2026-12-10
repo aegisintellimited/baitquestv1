@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { LogOut, ChevronDown, AlertCircle, X, Shield } from 'lucide-react';
+import { LogOut, ChevronDown, AlertCircle, X, Shield, UserCog } from 'lucide-react';
 import { playerRequest, setPlayerToken, PlayerApiError } from './api';
 import { SignInModal } from './components/SignInModal';
+import { ProfileModal } from './components/ProfileModal';
 import { MissionControlView } from './components/MissionControlView';
 import { ProgressView } from './components/ProgressView';
 import { LeaderboardView } from './components/LeaderboardView';
@@ -53,8 +54,9 @@ export function App() {
   const [startingMissionId, setStartingMissionId] = useState<string | null>(null);
   const [bannerError, setBannerError] = useState<string | null>(null);
 
-  // Sign-in modal & profile menu
+  // Sign-in modal, profile modal & profile menu
   const [signInOpen, setSignInOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [urlInviteToken, setUrlInviteToken] = useState<string | null>(null);
   const [urlOidcError, setUrlOidcError] = useState<string | null>(null);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -151,9 +153,11 @@ export function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       if (err instanceof PlayerApiError && err.data?.code === 'OFFICIAL_ALREADY_COMPLETED') {
-        // Automatically offer practice replay seamlessly
+        const wasTimedOut = Boolean(err.data?.timed_out);
         setBannerError(
-          'You already completed your official attempt for this mission. Use Practice Replay to play again.'
+          wasTimedOut
+            ? 'Your official attempt timed out and was automatically graded. Use Practice Replay to play again.'
+            : 'You already completed your official attempt for this mission. Use Practice Replay to play again.'
         );
       } else {
         setBannerError(err instanceof Error ? err.message : 'Could not start mission.');
@@ -280,17 +284,34 @@ export function App() {
                 </button>
 
                 {profileMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-2 z-40">
+                  <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-2 z-40">
                     <div className="px-3 py-2.5 border-b border-slate-100 dark:border-slate-800">
                       <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                         {displayName}
                       </p>
+                      {me?.participant?.email && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                          {me.participant.email}
+                        </p>
+                      )}
                       <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
                         Lv {me?.progression?.level.level || 1} {me?.progression?.level.name || 'Rookie'} ·{' '}
                         {me?.progression?.level.total_xp || 0} XP
+                        {me?.participant?.external_id ? ` · ${me.participant.external_id}` : ''}
                       </p>
                     </div>
                     <div className="pt-1.5 space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          setProfileOpen(true);
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      >
+                        <UserCog className="w-3.5 h-3.5 text-slate-400" />
+                        <span>Edit profile</span>
+                      </button>
                       <a
                         href="/admin/"
                         className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
@@ -462,6 +483,13 @@ export function App() {
         initialInviteToken={urlInviteToken}
         initialError={urlOidcError}
         onSignedIn={refreshPlayerData}
+      />
+
+      <ProfileModal
+        open={profileOpen}
+        participant={me?.participant || null}
+        onClose={() => setProfileOpen(false)}
+        onSaved={refreshPlayerData}
       />
     </div>
   );

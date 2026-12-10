@@ -29,18 +29,18 @@ process.env.BAITQUEST_BACKUP_DIR = path.join(tmpDir, 'backups');
 process.env.BAITQUEST_SESSION_SECRET = 'test-secret-key-at-least-32-chars-long!';
 
 try {
-  // 1. Migrations (001..019) on fresh DB + idempotency on re-init
+  // 1. Migrations (001..020) on fresh DB + idempotency on re-init
   const db = initDatabase(process.env.BAITQUEST_DB_PATH);
   const migrations = db.prepare('SELECT version FROM schema_migrations ORDER BY version').all();
-  assert.equal(migrations.length, 19, `Expected 19 migrations, got ${migrations.length}`);
+  assert.equal(migrations.length, 20, `Expected 20 migrations, got ${migrations.length}`);
   assert.deepEqual(
     migrations.map((m) => m.version),
-    Array.from({ length: 19 }, (_, i) => i + 1)
+    Array.from({ length: 20 }, (_, i) => i + 1)
   );
   // Re-run init idempotently
   initDatabase(process.env.BAITQUEST_DB_PATH);
   const migrationsAfter = db.prepare('SELECT COUNT(*) AS c FROM schema_migrations').get();
-  assert.equal(migrationsAfter.c, 19);
+  assert.equal(migrationsAfter.c, 20);
 
   // 2. Dynamic mission discovery & strict server.yaml isolation
   const missions = listPublicMissions();

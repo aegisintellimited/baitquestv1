@@ -95,6 +95,7 @@ export interface Participant {
   external_id: string;
   full_name: string | null;
   display_alias: string | null;
+  email?: string | null;
   department: string | null;
   business_unit: string | null;
   status: 'active' | 'inactive' | 'excluded';

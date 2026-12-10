@@ -1,0 +1,59 @@
+     # -- Administrative access ------------------------------------------------
+        # Operator and admin endpoints are served only to explicitly trusted source
+        # addresses, over HTTPS, and still require the application's bearer token:
+        # the gateway restriction is an additional layer, not a replacement.
+        #
+        # `remote_ip` is the TCP peer address. It is NOT derived from X-Forwarded-For
+        # or any other request header, so it cannot be spoofed by a client, and the
+        # control does not depend on the user-supplied Host header.
+        #
+        # The default allow-list is "originated on this host": loopback, this host's
+        # own public address, and the Docker bridge gateways. Administrators reach it
+        # by connecting to the server first (SSH), then requesting over HTTPS.
+        # Office or VPN ranges are added to this one list when required.
+        @admin_trusted {
+                path /api/operator* /api/admin*
+                remote_ip 127.0.0.1/32 ::1/128 213.111.130.14/32 172.17.0.1/32 172.18.0.1/32 172.19.0.1/32
+        }
+        handle @admin_trusted {
+                reverse_proxy baitquest-runtime:8000 {
+                        header_up Host {host}
+                        header_up X-Real-IP {remote_host}
+                }
+        }
+
+        # Any other source requesting those paths gets the same answer the public
+        # cleartext listener gives: 404, which does not confirm the routes exist.
+        @admin_paths path /api/operator* /api/admin*
+        handle @admin_paths {
+                respond 404
+        }
+
+        # -- Public application ---------------------------------------------------
+        header {
+                X-Content-Type-Options "nosniff"
+                X-Frame-Options "DENY"
+                Referrer-Policy "strict-origin-when-cross-origin"
+                Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self';"
+                Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+                -Server
+        }
+
+        handle {
+                reverse_proxy baitquest-runtime:8000 {
+                        header_up Host {host}
+                        header_up X-Real-IP {remote_host}
+                }
+        }
+
+        log {
+                output stdout
+                format json
+        }
+}
+
+# ---------------------------------------------- BaitQuest Acceptance Env ---
+accept.baitcheck.io {
+        encode gzip zstd
+
+        # -- Administrative access ------------------------------------------------

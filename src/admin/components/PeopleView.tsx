@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   Link2,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -39,11 +40,24 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
     external_id: '',
     full_name: '',
     display_alias: '',
+    email: '',
     department: '',
     business_unit: '',
   });
   const [addBusy, setAddBusy] = useState(false);
   const [addErr, setAddErr] = useState<string | null>(null);
+
+  // Edit Participant modal
+  const [editTarget, setEditTarget] = useState<Participant | null>(null);
+  const [editForm, setEditForm] = useState({
+    external_id: '',
+    full_name: '',
+    display_alias: '',
+    department: '',
+    business_unit: '',
+  });
+  const [editBusy, setEditBusy] = useState(false);
+  const [editErr, setEditErr] = useState<string | null>(null);
 
   // CSV Import modal
   const [showCsv, setShowCsv] = useState(false);
@@ -118,13 +132,51 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
         method: 'POST',
         body: addForm,
       });
-      setAddForm({ external_id: '', full_name: '', display_alias: '', department: '', business_unit: '' });
+      setAddForm({
+        external_id: '',
+        full_name: '',
+        display_alias: '',
+        email: '',
+        department: '',
+        business_unit: '',
+      });
       setShowAdd(false);
       await loadParticipants();
     } catch (err) {
       setAddErr(err instanceof Error ? err.message : 'Could not add participant.');
     } finally {
       setAddBusy(false);
+    }
+  }
+
+  function openEditModal(p: Participant) {
+    setEditErr(null);
+    setEditTarget(p);
+    setEditForm({
+      external_id: p.external_id || '',
+      full_name: p.full_name || '',
+      display_alias: p.display_alias || '',
+      department: p.department || '',
+      business_unit: p.business_unit || '',
+    });
+  }
+
+  async function handleEditParticipant(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editTarget) return;
+    setEditErr(null);
+    setEditBusy(true);
+    try {
+      await apiRequest(`/api/operator/participants/${encodeURIComponent(editTarget.participant_id)}`, {
+        method: 'PATCH',
+        body: editForm,
+      });
+      setEditTarget(null);
+      await loadParticipants();
+    } catch (err) {
+      setEditErr(err instanceof Error ? err.message : 'Could not update participant.');
+    } finally {
+      setEditBusy(false);
     }
   }
 
@@ -256,7 +308,7 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, ID, department…"
+              placeholder="Search name, ID, email, department…"
               className="pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 w-64 focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           </div>
@@ -371,11 +423,13 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
                       <div className="font-medium text-slate-900 dark:text-slate-100">
                         {p.full_name || p.display_alias || p.external_id}
                       </div>
-                      {p.display_alias && p.full_name && (
-                        <div className="text-xs text-slate-500 dark:text-slate-400">
-                          Alias: {p.display_alias}
+                      {(p.display_alias && p.full_name) || p.email ? (
+                        <div className="text-xs text-slate-500 dark:text-slate-400 space-x-1.5">
+                          {p.display_alias && p.full_name && <span>Username: {p.display_alias}</span>}
+                          {p.display_alias && p.full_name && p.email && <span aria-hidden="true">·</span>}
+                          {p.email && <span>{p.email}</span>}
                         </div>
-                      )}
+                      ) : null}
                     </td>
                     <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-400">
                       {p.external_id}
@@ -435,10 +489,21 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
                           <div className="inline-flex items-center justify-end gap-1.5">
                             <button
                               type="button"
+                              disabled={isBusy}
+                              onClick={() => openEditModal(p)}
+                              title="Edit profile (username, employee number, department)"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 whitespace-nowrap"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              Edit
+                            </button>
+
+                            <button
+                              type="button"
                               disabled={p.status !== 'active' || isBusy}
                               onClick={() => {
                                 setInviteTarget(p);
-                                setInviteEmail('');
+                                setInviteEmail(p.email || '');
                                 setInviteTtlDays(14);
                                 setGeneratedInviteUrl(null);
                                 setGeneratedInviteMeta(null);
@@ -561,7 +626,7 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Display alias
+                    Username (Display alias)
                   </label>
                   <input
                     type="text"
@@ -571,6 +636,18 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
                     className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
                   />
                 </div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Work email (optional)
+                </label>
+                <input
+                  type="email"
+                  value={addForm.email}
+                  onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
+                  placeholder="ada@company.com"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -619,6 +696,137 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
         </div>
       )}
 
+      {/* Edit Participant Modal */}
+      {editTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Edit participant profile
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditTarget(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {editErr && (
+              <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 text-xs text-red-700 dark:text-red-300">
+                {editErr}
+              </div>
+            )}
+
+            <form onSubmit={handleEditParticipant} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Email address (read-only)
+                </label>
+                <input
+                  type="email"
+                  readOnly
+                  disabled
+                  value={editTarget.email || 'Not linked yet'}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-500 dark:text-slate-400 cursor-not-allowed"
+                />
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Email stays fixed to preserve identity and audit history.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Employee number (External ID) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={100}
+                  value={editForm.external_id}
+                  onChange={(e) => setEditForm({ ...editForm, external_id: e.target.value })}
+                  className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Username (Display alias)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={100}
+                    value={editForm.display_alias}
+                    onChange={(e) => setEditForm({ ...editForm, display_alias: e.target.value })}
+                    placeholder="Ada"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Full name
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={150}
+                    value={editForm.full_name}
+                    onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
+                    placeholder="Ada Lovelace"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Department
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.department}
+                    onChange={(e) => setEditForm({ ...editForm, department: e.target.value })}
+                    placeholder="Finance"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Business unit
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.business_unit}
+                    onChange={(e) => setEditForm({ ...editForm, business_unit: e.target.value })}
+                    placeholder="Retail Banking"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditTarget(null)}
+                  className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editBusy}
+                  className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50"
+                >
+                  {editBusy ? 'Saving…' : 'Save changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* CSV Import Modal */}
       {showCsv && (
         <div className="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
@@ -637,7 +845,7 @@ export const PeopleView: React.FC<PeopleViewProps> = ({ openAddTrigger = 0 }) =>
             </div>
 
             <div className="flex items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
-              <span>Required column: external_id. Optional: full_name, display_alias, department, business_unit, status.</span>
+              <span>Required column: external_id. Optional: full_name, display_alias, email, department, business_unit, status.</span>
               <button
                 type="button"
                 onClick={() =>

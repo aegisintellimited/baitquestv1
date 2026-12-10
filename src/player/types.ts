@@ -8,6 +8,7 @@ export interface PublicMission {
   title: string;
   description: string;
   estimated_minutes: number;
+  time_limit_seconds?: number;
   learning_objectives: string[];
   content_license: string | null;
   scene_count: number;
@@ -101,6 +102,10 @@ export interface AttemptDetail {
   raw_score: number;
   max_raw_score: number;
   normalized_score: number;
+  time_limit_seconds?: number | null;
+  expires_at?: string | null;
+  timed_out?: boolean;
+  server_now?: string;
   created_at: string;
   updated_at: string;
   completed_at: string | null;
@@ -134,6 +139,9 @@ export interface SubmitResponseResult {
   current_scene_id: string;
   scene_completed: boolean;
   mission_completed: boolean;
+  timed_out?: boolean;
+  auto_graded_on_timeout?: boolean;
+  attempt?: AttemptDetail;
   mode: 'official' | 'practice';
   progression: {
     xp_awarded: XpAward[];
@@ -181,6 +189,7 @@ export interface PlayerParticipant {
   external_id: string;
   full_name: string | null;
   display_alias: string | null;
+  email?: string | null;
   department: string | null;
   business_unit?: string | null;
   status: string;
@@ -195,6 +204,9 @@ export interface PlayerAttemptSummary {
   raw_score: number;
   max_raw_score: number;
   normalized_score: number;
+  time_limit_seconds?: number | null;
+  expires_at?: string | null;
+  timed_out?: boolean;
   created_at: string;
   completed_at: string | null;
 }

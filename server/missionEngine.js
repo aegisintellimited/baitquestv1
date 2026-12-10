@@ -138,6 +138,15 @@ export function discoverMissions() {
   return catalog;
 }
 
+export function getMissionTimeLimitSeconds(mission) {
+  const explicit = Number(mission?.time_limit_seconds);
+  if (Number.isFinite(explicit) && explicit > 0) {
+    return Math.round(explicit);
+  }
+  const mins = Number(mission?.estimated_minutes || 5);
+  return Math.max(60, Math.round((Number.isFinite(mins) && mins > 0 ? mins : 5) * 60));
+}
+
 export function listPublicMissions() {
   const catalog = discoverMissions();
   return Array.from(catalog.values()).map((pkg) => ({
@@ -146,6 +155,7 @@ export function listPublicMissions() {
     title: pkg.mission.title,
     description: pkg.mission.description || '',
     estimated_minutes: pkg.mission.estimated_minutes || 5,
+    time_limit_seconds: getMissionTimeLimitSeconds(pkg.mission),
     learning_objectives: pkg.mission.learning_objectives || [],
     content_license: pkg.mission.content_license || null,
     scene_count: Array.isArray(pkg.mission.scenes)
@@ -520,6 +530,12 @@ function hydrateAttemptResponse(db, attemptRow) {
     };
   }
 
+  const nowIso = new Date().toISOString();
+  const timeLimitSeconds =
+    attemptRow.time_limit_seconds !== null && attemptRow.time_limit_seconds !== undefined
+      ? Number(attemptRow.time_limit_seconds)
+      : getMissionTimeLimitSeconds(mission);
+
   return {
     attempt_id: attemptRow.attempt_id,
     mission_id: attemptRow.mission_id,
@@ -532,12 +548,136 @@ function hydrateAttemptResponse(db, attemptRow) {
     raw_score: Number(attemptRow.raw_score),
     max_raw_score: Number(attemptRow.max_raw_score),
     normalized_score: Number(attemptRow.normalized_score),
+    time_limit_seconds: timeLimitSeconds,
+    expires_at: attemptRow.expires_at || null,
+    timed_out: Boolean(attemptRow.timed_out),
+    server_now: nowIso,
     created_at: attemptRow.created_at,
     updated_at: attemptRow.updated_at,
     completed_at: attemptRow.completed_at,
     submissions,
     mission,
   };
+}
+
+function getInteractionMaxPoints(rule) {
+  if (!rule?.scoring) return 0;
+  const scoring = rule.scoring;
+  if (scoring.mode === 'per_item_correct_placement') {
+    const expected = scoring.expected_placements || scoring.expected_zone_by_item || {};
+    const perItem = Number(scoring.points_per_item ?? scoring.points_per_correct_item ?? 0);
+    return Object.keys(expected).length * perItem;
+  }
+  return Number(scoring.points || 0);
+}
+
+/**
+ * Automatically grades and finalizes an active attempt whose countdown deadline has elapsed.
+ * Any interactions already submitted retain their earned points; unsubmitted tasks receive 0 pts.
+ * Must be called inside an active SQLite transaction.
+ */
+export function finalizeExpiredAttemptTx(db, attemptRow, { graceMs = 0 } = {}) {
+  if (!attemptRow || attemptRow.status !== 'active' || !attemptRow.expires_at) {
+    return { finalized: false, attempt: attemptRow, progression: { xp_awarded: [], badges_unlocked: [] } };
+  }
+
+  const expiresMs = new Date(attemptRow.expires_at).getTime();
+  if (Number.isNaN(expiresMs) || Date.now() <= expiresMs + graceMs) {
+    return { finalized: false, attempt: attemptRow, progression: { xp_awarded: [], badges_unlocked: [] } };
+  }
+
+  const snap = db
+    .prepare('SELECT mission_json, server_json FROM package_snapshots WHERE snapshot_id = ?')
+    .get(attemptRow.snapshot_id);
+  const pkg = !snap ? getMissionPackage(attemptRow.mission_id) : null;
+  const mission = snap ? JSON.parse(snap.mission_json) : pkg?.mission;
+  const serverRules = snap ? JSON.parse(snap.server_json) : pkg?.server;
+
+  const existingSubIds = new Set(
+    db
+      .prepare('SELECT interaction_id FROM submissions WHERE attempt_id = ?')
+      .all(attemptRow.attempt_id)
+      .map((r) => String(r.interaction_id))
+  );
+
+  const nowIso = new Date().toISOString();
+  const scenes = Array.isArray(mission?.scenes) ? mission.scenes : [];
+  const insertTimeoutSub = db.prepare(
+    `INSERT OR IGNORE INTO submissions (
+      submission_id, attempt_id, interaction_id, response_json,
+      score_awarded, max_points, outcome, feedback, submitted_at
+    ) VALUES (?, ?, ?, ?, 0, ?, 'incorrect', ?, ?)`
+  );
+
+  for (const scene of scenes) {
+    if (scene.type === 'terminal') continue;
+    for (const inter of scene.interactions || []) {
+      if (existingSubIds.has(inter.id)) continue;
+      const rule = serverRules?.interactions?.[inter.id];
+      const maxPts = getInteractionMaxPoints(rule);
+      insertTimeoutSub.run(
+        `sub_${crypto.randomUUID()}`,
+        attemptRow.attempt_id,
+        inter.id,
+        JSON.stringify({ timed_out: true }),
+        maxPts,
+        'Time expired before a response was submitted (0 pts awarded).',
+        nowIso
+      );
+    }
+  }
+
+  const totals = db
+    .prepare('SELECT COALESCE(SUM(score_awarded), 0) AS raw FROM submissions WHERE attempt_id = ?')
+    .get(attemptRow.attempt_id);
+  const rawScore = Number(totals?.raw || 0);
+  const maxRawScore = Number(attemptRow.max_raw_score || 100);
+  const normalizedScore =
+    maxRawScore > 0 ? Math.min(100, Math.round((rawScore / maxRawScore) * 1000) / 10) : 0;
+
+  const terminalScene = scenes.find((s) => s.type === 'terminal');
+  const finalSceneId = terminalScene?.id || attemptRow.current_scene_id;
+
+  db.prepare(
+    `UPDATE attempts
+     SET current_scene_id = ?, status = 'completed', timed_out = 1,
+         raw_score = ?, normalized_score = ?, updated_at = ?, completed_at = ?
+     WHERE attempt_id = ?`
+  ).run(finalSceneId, rawScore, normalizedScore, nowIso, nowIso, attemptRow.attempt_id);
+
+  if (attemptRow.participant_id && attemptRow.mode === 'official') {
+    db.prepare(
+      `UPDATE mission_assignments
+       SET status = 'completed', completed_at = ?, updated_at = ?
+       WHERE attempt_id = ?`
+    ).run(nowIso, nowIso, attemptRow.attempt_id);
+  }
+
+  const updatedAttempt = db
+    .prepare('SELECT * FROM attempts WHERE attempt_id = ?')
+    .get(attemptRow.attempt_id);
+  const progression = evaluateOfficialProgression(db, updatedAttempt);
+
+  return { finalized: true, attempt: updatedAttempt, progression };
+}
+
+export function reconcileExpiredAttemptsForParticipant(db, participantId) {
+  if (!participantId) return 0;
+  const nowIso = new Date().toISOString();
+  const expiredRows = db
+    .prepare(
+      `SELECT * FROM attempts
+       WHERE participant_id = ? AND status = 'active' AND expires_at IS NOT NULL AND expires_at <= ?`
+    )
+    .all(participantId, nowIso);
+  if (expiredRows.length === 0) return 0;
+
+  let count = 0;
+  for (const row of expiredRows) {
+    const res = finalizeExpiredAttemptTx(db, row);
+    if (res.finalized) count += 1;
+  }
+  return count;
 }
 
 /**
@@ -625,7 +765,7 @@ export function startOrResumeAttempt({
       }
 
       if (normalizedMode === 'official') {
-        // Product Decision Register: 1 official attempt per mission; active attempts resume seamlessly.
+        // Product Decision Register: 1 official attempt per mission; active attempts resume seamlessly unless expired.
         const existingActive = db
           .prepare(
             `SELECT * FROM attempts
@@ -634,7 +774,10 @@ export function startOrResumeAttempt({
           )
           .get(participantId, missionId);
         if (existingActive) {
-          return { ...hydrateAttemptResponse(db, existingActive), resumed: true };
+          const expiredRes = finalizeExpiredAttemptTx(db, existingActive);
+          if (!expiredRes.finalized) {
+            return { ...hydrateAttemptResponse(db, existingActive), resumed: true };
+          }
         }
 
         const existingCompleted = db
@@ -647,9 +790,16 @@ export function startOrResumeAttempt({
         if (existingCompleted) {
           throw Object.assign(
             new Error(
-              'Official attempt already completed for this mission. Start in practice mode to replay.'
+              existingCompleted.timed_out
+                ? 'Official attempt timed out and was auto-graded. Start in practice mode to replay.'
+                : 'Official attempt already completed for this mission. Start in practice mode to replay.'
             ),
-            { statusCode: 409, code: 'OFFICIAL_ALREADY_COMPLETED', attempt_id: existingCompleted.attempt_id }
+            {
+              statusCode: 409,
+              code: 'OFFICIAL_ALREADY_COMPLETED',
+              attempt_id: existingCompleted.attempt_id,
+              timed_out: Boolean(existingCompleted.timed_out),
+            }
           );
         }
       }
@@ -657,16 +807,20 @@ export function startOrResumeAttempt({
 
     const snapshotId = ensureSnapshot(db, pkg);
     const attemptId = `att_${crypto.randomUUID()}`;
-    const now = new Date().toISOString();
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
     const startScene = pkg.mission.start_scene_id || pkg.mission.scenes[0]?.id || 'start';
     const maxRawScore = Number(pkg.server?.scoring?.max_raw_score || 100);
+    const timeLimitSeconds = getMissionTimeLimitSeconds(pkg.mission);
+    const expiresAt = new Date(nowMs + timeLimitSeconds * 1000).toISOString();
 
     db.prepare(
       `INSERT INTO attempts (
         attempt_id, mission_id, mission_version, snapshot_id, status,
         current_scene_id, raw_score, max_raw_score, normalized_score,
-        participant_id, mode, campaign_id, season_id, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, 'active', ?, 0, ?, 0, ?, ?, ?, ?, ?, ?)`
+        participant_id, mode, campaign_id, season_id,
+        time_limit_seconds, expires_at, timed_out, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, 'active', ?, 0, ?, 0, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
     ).run(
       attemptId,
       pkg.id,
@@ -678,6 +832,8 @@ export function startOrResumeAttempt({
       normalizedMode,
       resolvedCampaignId,
       seasonId,
+      timeLimitSeconds,
+      expiresAt,
       now,
       now
     );
@@ -697,15 +853,42 @@ export function startOrResumeAttempt({
 }
 
 export function getAttemptById(attemptId, requesterParticipantId = null) {
-  const db = getDb();
-  const row = db.prepare('SELECT * FROM attempts WHERE attempt_id = ?').get(attemptId);
-  if (!row) return null;
+  return withTransaction((db) => {
+    let row = db.prepare('SELECT * FROM attempts WHERE attempt_id = ?').get(attemptId);
+    if (!row) return null;
 
-  // Enforce ownership when attempt belongs to a participant
-  if (row.participant_id && row.participant_id !== requesterParticipantId) {
-    throw Object.assign(new Error('Forbidden'), { statusCode: 403 });
-  }
-  return hydrateAttemptResponse(db, row);
+    // Enforce ownership when attempt belongs to a participant
+    if (row.participant_id && row.participant_id !== requesterParticipantId) {
+      throw Object.assign(new Error('Forbidden'), { statusCode: 403 });
+    }
+
+    const expiredRes = finalizeExpiredAttemptTx(db, row);
+    if (expiredRes.finalized) {
+      row = expiredRes.attempt;
+    }
+
+    return hydrateAttemptResponse(db, row);
+  });
+}
+
+export function expireAttemptIfDue(attemptId, requesterParticipantId = null) {
+  return withTransaction((db) => {
+    const row = db.prepare('SELECT * FROM attempts WHERE attempt_id = ?').get(attemptId);
+    if (!row) {
+      throw Object.assign(new Error('Attempt not found'), { statusCode: 404 });
+    }
+    if (row.participant_id && row.participant_id !== requesterParticipantId) {
+      throw Object.assign(new Error('Forbidden'), { statusCode: 403 });
+    }
+
+    const res = finalizeExpiredAttemptTx(db, row);
+    const finalRow = res.attempt || row;
+    return {
+      expired: res.finalized || Boolean(finalRow.timed_out),
+      attempt: hydrateAttemptResponse(db, finalRow),
+      progression: res.progression || { xp_awarded: [], badges_unlocked: [] },
+    };
+  });
 }
 
 export function submitInteractionResponse({
@@ -757,6 +940,32 @@ export function submitInteractionResponse({
 
     if (attempt.status !== 'active') {
       throw Object.assign(new Error(`Attempt is already ${attempt.status}`), { statusCode: 409 });
+    }
+
+    // If the countdown deadline elapsed (with 1.5s network grace), auto-grade & finalize immediately
+    const expiredCheck = finalizeExpiredAttemptTx(db, attempt, { graceMs: 1500 });
+    if (expiredCheck.finalized) {
+      const fin = expiredCheck.attempt;
+      return {
+        attempt_id: attemptId,
+        interaction_id: interactionId,
+        score_awarded: 0,
+        max_points: 0,
+        outcome: 'incorrect',
+        feedback: 'Time expired before your response arrived. The mission has been automatically graded.',
+        raw_score: Number(fin.raw_score),
+        normalized_score: Number(fin.normalized_score),
+        status: fin.status,
+        current_scene_id: fin.current_scene_id,
+        scene_completed: true,
+        mission_completed: true,
+        timed_out: true,
+        auto_graded_on_timeout: true,
+        attempt: hydrateAttemptResponse(db, fin),
+        mode: fin.mode,
+        progression: expiredCheck.progression,
+        replayed: false,
+      };
     }
 
     const existingSub = db

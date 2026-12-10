@@ -201,7 +201,7 @@ export function ProgressView({ me, missions, onOpenSignIn }: ProgressViewProps) 
                         {missionTitleById.get(att.mission_id) || att.mission_id}
                       </td>
                       <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400 capitalize">
-                        {att.status}
+                        {att.timed_out ? 'Auto-graded (time expired)' : att.status}
                       </td>
                       <td className="py-3.5 px-4 text-right font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                         {Math.round(att.normalized_score)}%

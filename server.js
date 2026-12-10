@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import { getDb, initDatabase } from './server/db.js';
 import {
   checkMissionScheduleAvailability,
+  expireAttemptIfDue,
   getAttemptById,
   isMissionAssignedToParticipant,
   listAssignedMissionsForParticipant,
@@ -227,6 +228,19 @@ app.post('/api/attempts/:attemptId/interactions/:interactionId/responses', (req,
       requesterParticipantId: resolved?.participant?.participant_id || null,
     });
 
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message });
+  }
+});
+
+app.post('/api/attempts/:attemptId/expire', (req, res) => {
+  try {
+    const resolved = resolveParticipantFromRequest(req);
+    const result = expireAttemptIfDue(
+      req.params.attemptId,
+      resolved?.participant?.participant_id || null
+    );
     return res.json(result);
   } catch (err) {
     return res.status(err.statusCode || 500).json({ error: err.message });

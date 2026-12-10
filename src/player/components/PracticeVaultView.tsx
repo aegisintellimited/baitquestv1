@@ -49,7 +49,7 @@ export function PracticeVaultView({
                     <span aria-hidden="true">·</span>
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Clock className="w-3.5 h-3.5" />
-                      {mission.estimated_minutes} min
+                      {mission.estimated_minutes} min timed
                     </span>
                   </div>
 
