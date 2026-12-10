@@ -149,6 +149,64 @@
 </header>
 <main>
 
+  <!-- Linear Context & Documentation Section -->
+  <section id="linear-section">
+    <h2>Linear Context &amp; Documentation</h2>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1rem">
+        <div>
+          <div id="linear-status-text" style="font-weight:600">Checking Linear connection…</div>
+          <div id="linear-workspace-meta" style="font-size:0.85rem;color:var(--text-muted);margin-top:0.2rem"></div>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <button id="linear-connect-btn" class="btn-primary" onclick="connectLinear()">Connect Linear</button>
+          <button id="linear-refresh-btn" class="btn-outline hidden" onclick="loadLinearResources()">Refresh Linear Items</button>
+          <button id="linear-disconnect-btn" class="btn-danger hidden" onclick="disconnectLinear()">Disconnect</button>
+        </div>
+      </div>
+
+      <div id="linear-setup-note" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:0.75rem 1rem;margin-bottom:1rem;font-size:0.84rem;color:var(--text-muted)">
+        <strong>OAuth Callback URL:</strong> <code id="linear-callback-url"></code>
+        <div id="linear-secret-hint" class="hidden" style="margin-top:0.35rem;color:var(--danger)">
+          Configure <code>LINEAR_CLIENT_ID</code> and <code>LINEAR_CLIENT_SECRET</code> in AI Studio Settings &gt; Secrets before connecting.
+        </div>
+      </div>
+
+      <div id="linear-msg"></div>
+
+      <!-- Linear Workspace Browser -->
+      <div id="linear-browser" class="hidden" style="margin-top:1rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.75rem">
+          <div class="tabs" id="linear-tabs" style="margin-bottom:0">
+            <button class="tab-btn active" onclick="showLinearTab('documents')">Documents</button>
+            <button class="tab-btn" onclick="showLinearTab('projects')">Projects</button>
+            <button class="tab-btn" onclick="showLinearTab('issues')">Issues</button>
+          </div>
+          <input id="linear-search" type="text" placeholder="Filter Linear items…" oninput="renderLinearBrowser()" style="max-width:240px">
+        </div>
+
+        <div class="overflow-x">
+          <table>
+            <thead>
+              <tr><th>Title</th><th>Details</th><th>Updated</th><th>Action</th></tr>
+            </thead>
+            <tbody id="linear-resources-body">
+              <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Click Refresh Linear Items to browse.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Imported Context List -->
+      <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <h3>Imported Context &amp; Documentation</h3>
+        <div id="linear-imported-list" style="display:flex;flex-direction:column;gap:0.75rem">
+          <p style="font-size:0.875rem;color:var(--text-muted)">No Linear context imported yet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Organisation Section -->
   <section id="org-section">
     <h2>Organisation Profile</h2>
@@ -1402,7 +1460,403 @@ async function saveRetentionPolicy() {
   }
 }
 
+// ---- Linear OAuth & Context Importer ----
+let _linearPopup = null;
+let _linearPollTimer = null;
+let _linearTab = 'documents';
+let _linearData = { documents: [], projects: [], issues: [] };
+let _linearConnected = false;
+
+function safeHttpHref(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+  } catch {}
+  return '';
+}
+
+function stopLinearPolling() {
+  if (_linearPollTimer !== null) {
+    window.clearInterval(_linearPollTimer);
+    _linearPollTimer = null;
+  }
+}
+
+window.addEventListener('message', (event) => {
+  if (event.origin !== window.location.origin) return;
+  if (!_linearPopup || event.source !== _linearPopup) return;
+  if (event.data && event.data.type === 'OAUTH_AUTH_SUCCESS') {
+    stopLinearPolling();
+    _linearPopup = null;
+    const btn = document.getElementById('linear-connect-btn');
+    if (btn) { btn.disabled = false; btn.textContent = 'Connect Linear'; }
+    showMsg('linear-msg', 'Linear workspace connected.', true);
+    checkLinearStatus().then(() => loadLinearResources());
+  } else if (event.data && event.data.type === 'OAUTH_AUTH_ERROR') {
+    stopLinearPolling();
+    _linearPopup = null;
+    const btn = document.getElementById('linear-connect-btn');
+    if (btn) { btn.disabled = false; btn.textContent = 'Connect Linear'; }
+    showMsg('linear-msg', event.data.error || 'Linear authentication failed.', false);
+  }
+});
+
+async function checkLinearStatus() {
+  const cbEl = document.getElementById('linear-callback-url');
+  if (cbEl) cbEl.textContent = `${window.location.origin}/auth/callback`;
+
+  try {
+    const res = await fetch('/api/auth/status', { credentials: 'include' });
+    const data = await res.json();
+    _linearConnected = Boolean(data.connected);
+
+    const statusEl = document.getElementById('linear-status-text');
+    const metaEl = document.getElementById('linear-workspace-meta');
+    const secretHint = document.getElementById('linear-secret-hint');
+    const connectBtn = document.getElementById('linear-connect-btn');
+    const refreshBtn = document.getElementById('linear-refresh-btn');
+    const disconnectBtn = document.getElementById('linear-disconnect-btn');
+    const browserEl = document.getElementById('linear-browser');
+
+    if (secretHint) {
+      secretHint.classList.toggle('hidden', Boolean(data.configured));
+    }
+
+    if (_linearConnected) {
+      statusEl.textContent = 'Connected to Linear';
+      const orgName = data.organization?.name ? `Workspace: ${data.organization.name}` : '';
+      const viewerName = data.viewer?.name ? `User: ${data.viewer.name}` : '';
+      metaEl.textContent = [orgName, viewerName].filter(Boolean).join(' · ');
+      connectBtn.classList.add('hidden');
+      refreshBtn.classList.remove('hidden');
+      disconnectBtn.classList.remove('hidden');
+      browserEl.classList.remove('hidden');
+    } else {
+      statusEl.textContent = 'Not connected to Linear';
+      metaEl.textContent = 'Connect your Linear workspace to browse and import documents, projects, and issues.';
+      connectBtn.classList.remove('hidden');
+      refreshBtn.classList.add('hidden');
+      disconnectBtn.classList.add('hidden');
+      browserEl.classList.add('hidden');
+    }
+  } catch (err) {
+    const statusEl = document.getElementById('linear-status-text');
+    if (statusEl) statusEl.textContent = 'Unable to check Linear status';
+  }
+}
+
+async function connectLinear() {
+  const btn = document.getElementById('linear-connect-btn');
+  btn.disabled = true;
+  btn.textContent = 'Connecting…';
+  try {
+    const res = await fetch('/api/auth/url', { credentials: 'include' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || 'Failed to start Linear OAuth');
+    }
+
+    const popup = window.open(data.url, 'oauth_popup', 'width=600,height=700');
+    if (!popup) {
+      btn.disabled = false;
+      btn.textContent = 'Connect Linear';
+      showMsg('linear-msg', 'Popups were blocked. Please allow popups for this site and try again.', false);
+      return;
+    }
+
+    _linearPopup = popup;
+    stopLinearPolling();
+    _linearPollTimer = window.setInterval(async () => {
+      if (!popup.closed) return;
+      stopLinearPolling();
+      _linearPopup = null;
+      btn.disabled = false;
+      btn.textContent = 'Connect Linear';
+      await checkLinearStatus();
+      if (_linearConnected) {
+        loadLinearResources();
+      }
+    }, 500);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Connect Linear';
+    showMsg('linear-msg', err.message || 'OAuth connection error.', false);
+  }
+}
+
+async function disconnectLinear() {
+  try {
+    const res = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    if (!res.ok) throw new Error('Failed to disconnect');
+    _linearData = { documents: [], projects: [], issues: [] };
+    showMsg('linear-msg', 'Disconnected from Linear.', true);
+    await checkLinearStatus();
+  } catch (err) {
+    showMsg('linear-msg', err.message || 'Disconnect failed.', false);
+  }
+}
+
+function showLinearTab(tab) {
+  _linearTab = tab;
+  const names = ['documents', 'projects', 'issues'];
+  document.querySelectorAll('#linear-tabs .tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', names[i] === tab);
+  });
+  renderLinearBrowser();
+}
+
+async function loadLinearResources() {
+  const tbody = document.getElementById('linear-resources-body');
+  if (tbody) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Loading Linear workspace data…</td></tr>';
+  }
+  try {
+    const res = await fetch('/api/linear/resources', { credentials: 'include' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Failed to load Linear resources');
+    }
+    _linearData = {
+      documents: data.documents || [],
+      projects: data.projects || [],
+      issues: data.issues || [],
+    };
+    renderLinearBrowser();
+  } catch (err) {
+    if (tbody) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--danger)">${esc(err.message || 'Failed to load Linear resources')}</td></tr>`;
+    }
+  }
+}
+
+function renderLinearBrowser() {
+  const tbody = document.getElementById('linear-resources-body');
+  if (!tbody) return;
+  const query = (document.getElementById('linear-search')?.value || '').trim().toLowerCase();
+
+  let rows = [];
+  if (_linearTab === 'documents') {
+    rows = (_linearData.documents || []).map(d => ({
+      sourceType: 'document',
+      sourceId: d.id,
+      title: d.title || 'Untitled Document',
+      content: d.content || '',
+      url: d.url || '',
+      meta: d.project?.name ? `Project: ${d.project.name}` : 'Document',
+      updatedAt: d.updatedAt || '',
+    }));
+  } else if (_linearTab === 'projects') {
+    rows = (_linearData.projects || []).map(p => ({
+      sourceType: 'project',
+      sourceId: p.id,
+      title: p.name || 'Untitled Project',
+      content: p.description || '',
+      url: p.url || '',
+      meta: p.state ? `State: ${p.state}` : 'Project',
+      updatedAt: p.updatedAt || '',
+    }));
+  } else {
+    rows = (_linearData.issues || []).map(i => ({
+      sourceType: 'issue',
+      sourceId: i.id,
+      title: `${i.identifier ? i.identifier + ': ' : ''}${i.title || 'Untitled Issue'}`,
+      content: i.description || '',
+      url: i.url || '',
+      meta: [i.team?.key || i.team?.name, i.state?.name].filter(Boolean).join(' · ') || 'Issue',
+      updatedAt: i.updatedAt || '',
+    }));
+  }
+
+  if (query) {
+    rows = rows.filter(r =>
+      r.title.toLowerCase().includes(query) ||
+      r.meta.toLowerCase().includes(query) ||
+      r.content.toLowerCase().includes(query)
+    );
+  }
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted)">No matching ${esc(_linearTab)} found.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = '';
+  rows.forEach((item) => {
+    const tr = document.createElement('tr');
+
+    const titleTd = document.createElement('td');
+    const strong = document.createElement('strong');
+    strong.textContent = item.title;
+    titleTd.appendChild(strong);
+    const safeUrl = safeHttpHref(item.url);
+    if (safeUrl) {
+      const link = document.createElement('a');
+      link.href = safeUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = ' ↗';
+      link.style.color = 'var(--primary)';
+      link.style.textDecoration = 'none';
+      titleTd.appendChild(link);
+    }
+
+    const metaTd = document.createElement('td');
+    metaTd.textContent = item.meta;
+
+    const dateTd = document.createElement('td');
+    dateTd.textContent = item.updatedAt ? item.updatedAt.slice(0, 10) : '–';
+
+    const actionTd = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.className = 'btn-primary btn-sm';
+    btn.textContent = 'Import';
+    btn.addEventListener('click', () => importLinearItem(item, btn));
+    actionTd.appendChild(btn);
+
+    tr.appendChild(titleTd);
+    tr.appendChild(metaTd);
+    tr.appendChild(dateTd);
+    tr.appendChild(actionTd);
+    tbody.appendChild(tr);
+  });
+}
+
+async function importLinearItem(item, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Importing…'; }
+  try {
+    const res = await fetch('/api/linear/import', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(item),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Import failed');
+    showMsg('linear-msg', `Imported "${item.title}" into BaitQuest context.`, true);
+    await loadImportedContexts();
+  } catch (err) {
+    showMsg('linear-msg', err.message || 'Import failed.', false);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Import'; }
+  }
+}
+
+async function loadImportedContexts() {
+  const container = document.getElementById('linear-imported-list');
+  if (!container) return;
+  try {
+    const res = await fetch('/api/linear/imported', { credentials: 'include' });
+    const data = await res.json();
+    const items = data.items || [];
+    if (items.length === 0) {
+      container.innerHTML = '<p style="font-size:0.875rem;color:var(--text-muted)">No Linear context imported yet.</p>';
+      return;
+    }
+
+    container.innerHTML = '';
+    items.forEach((item) => {
+      const card = document.createElement('div');
+      card.style.border = '1px solid var(--border)';
+      card.style.borderRadius = '6px';
+      card.style.padding = '0.75rem 1rem';
+      card.style.background = 'var(--bg)';
+
+      const header = document.createElement('div');
+      header.style.display = 'flex';
+      header.style.alignItems = 'center';
+      header.style.justifyContent = 'space-between';
+      header.style.gap = '0.75rem';
+      header.style.flexWrap = 'wrap';
+
+      const left = document.createElement('div');
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-scheduled';
+      badge.textContent = item.sourceType.toUpperCase();
+      badge.style.marginRight = '0.5rem';
+
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+
+      const meta = document.createElement('span');
+      meta.style.fontSize = '0.8rem';
+      meta.style.color = 'var(--text-muted)';
+      meta.style.marginLeft = '0.5rem';
+      meta.textContent = item.meta || '';
+
+      left.appendChild(badge);
+      left.appendChild(title);
+      left.appendChild(meta);
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.gap = '0.5rem';
+
+      const safeUrl = safeHttpHref(item.url);
+      if (safeUrl) {
+        const link = document.createElement('a');
+        link.href = safeUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'btn-outline btn-sm';
+        link.textContent = 'Open in Linear';
+        link.style.textDecoration = 'none';
+        link.style.padding = '0.2rem 0.6rem';
+        link.style.borderRadius = '4px';
+        right.appendChild(link);
+      }
+
+      if (_linearConnected) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-danger btn-sm';
+        delBtn.textContent = 'Remove';
+        delBtn.addEventListener('click', () => removeImportedContext(item.id));
+        right.appendChild(delBtn);
+      }
+
+      header.appendChild(left);
+      header.appendChild(right);
+      card.appendChild(header);
+
+      if (item.content) {
+        const body = document.createElement('pre');
+        body.style.marginTop = '0.6rem';
+        body.style.whiteSpace = 'pre-wrap';
+        body.style.fontFamily = 'inherit';
+        body.style.fontSize = '0.84rem';
+        body.style.color = 'var(--text-muted)';
+        body.textContent = item.content.length > 600 ? item.content.slice(0, 600) + '…' : item.content;
+        card.appendChild(body);
+      }
+
+      container.appendChild(card);
+    });
+  } catch {
+    container.innerHTML = '<p style="font-size:0.875rem;color:var(--danger)">Failed to load imported Linear context.</p>';
+  }
+}
+
+async function removeImportedContext(id) {
+  try {
+    const res = await fetch(`/api/linear/imported/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to remove item');
+    }
+    await loadImportedContexts();
+  } catch (err) {
+    showMsg('linear-msg', err.message || 'Remove failed.', false);
+  }
+}
+
 try { const k = sessionStorage.getItem('bq_operator_key'); if (k) document.getElementById('api-key').value = k; } catch {}
+checkLinearStatus().then(() => {
+  if (_linearConnected) loadLinearResources();
+});
+loadImportedContexts();
 loadAll();
 </script>
 </body>

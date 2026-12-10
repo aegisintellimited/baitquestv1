@@ -1,0 +1,27 @@
+mission_id: data-handling-channel-triage
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  triage-data-handling:
+    response_type: item_zone_map
+    scoring:
+      mode: per_item_correct_placement
+      points_per_item: 25
+      expected_placements:
+        whatsapp-nin-bvn: policy-violation
+        public-ai-credit-memo: policy-violation
+        encrypted-dms-kyc: approved-channel
+        public-tariff-brochure: approved-channel
+    feedback:
+      all_correct: Excellent judgement. Customer NIN/BVN images on personal WhatsApp
+        and unredacted credit memos in public AI tools expose restricted data
+        outside institutional control, while the role-restricted encrypted DMS
+        and approved public brochures are safe.
+      partial: Almost there—review which items contain restricted customer or credit
+        data moving into unapproved personal messaging or public AI platforms.
+      incorrect: "Check the data classification of each item: customer BVN/NIN and
+        client credit dossiers must remain strictly inside encrypted,
+        audit-logged bank systems."

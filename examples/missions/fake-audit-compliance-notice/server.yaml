@@ -1,0 +1,41 @@
+mission_id: fake-audit-compliance-notice
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  inspect-audit-red-flags:
+    response_type: evidence_ids
+    scoring:
+      mode: all_required
+      points: 45
+      required_evidence_ids:
+        - spoofed-audit-domain-replyto
+        - coercive-kyc-admin-demand
+        - external-filedrop-link
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: Outstanding. Legitimate external auditors and oversight bodies never
+        demand unencrypted bulk customer KYC and Active Directory exports to a
+        random .xyz drop link on a 4-hour threat.
+      partial: "You caught part of the deception—inspect all three areas: the
+        mismatched sender/Reply-To domains, the coercive demand for raw KYC and
+        admin lists, and the external .xyz upload link."
+      incorrect: Examine the email headers, the extreme scope of unencrypted data
+        demanded, and the third-party .xyz portal link.
+  choose-audit-escalation:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 55
+      correct_option_id: do-not-upload-escalate-audit-compliance
+    feedback:
+      correct: Correct. External inspection or audit correspondence must always be
+        routed through Compliance, Internal Audit, and InfoSec for official
+        channel verification—never fulfilled ad hoc.
+      incorrect: Unsafe. Uploading even a sample leaks sensitive customer data,
+        replying confirms an active target, and deleting silently prevents
+        InfoSec from blocking the campaign for other departments.

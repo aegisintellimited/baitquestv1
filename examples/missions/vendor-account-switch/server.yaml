@@ -1,0 +1,53 @@
+mission_id: vendor-account-switch
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  inspect-mandate-anomalies:
+    response_type: evidence_ids
+    scoring:
+      mode: all_required
+      points: 40
+      required_evidence_ids:
+        - lookalike-vendor-domain
+        - switched-bank-and-entity-name
+        - attacker-supplied-callback
+      partial_credit:
+        enabled: true
+        points_per_required_item: 12
+    feedback:
+      correct: Sharp investigation. Lookalike domains, newly substituted beneficiary
+        names/banks, and attempts to steer callbacks to a brand-new mobile
+        number are hallmarks of vendor payment diversion.
+      partial: "You found part of the evidence—be sure to check all three: the
+        lookalike domain, the switched bank/account name, and the unverified
+        callback number."
+      incorrect: Compare the sender domain, bank account details, and callback number
+        directly against the approved Vendor Master File.
+  verify-vendor-change:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 30
+      correct_option_id: call-vendor-master-file
+    feedback:
+      correct: Correct. Independent verification MUST use contact details already
+        recorded in the trusted Vendor Master File—never phone numbers or email
+        threads supplied in the change request.
+      incorrect: Unsafe. Calling the phone number inside the suspicious email—or
+        replying to the spoofed address—simply connects you back to the
+        attacker.
+  handle-invoice-batch:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 30
+      correct_option_id: hold-batch-alert-ap-infosec
+    feedback:
+      correct: Correct. Holding the change, keeping vendor master data locked pending
+        verified sign-off, and notifying Accounts Payable and InfoSec prevents
+        an NGN 18.2M diversion.
+      incorrect: Unsafe. Disbursing full or partial funds to an unverified account
+        causes immediate, often irrecoverable corporate loss.

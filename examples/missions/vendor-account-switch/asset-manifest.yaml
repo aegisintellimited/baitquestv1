@@ -1,0 +1,14 @@
+assets:
+  - id: vendor-mandate-letter
+    path: assets/vendor-mandate-letter.svg
+    media_type: image/svg+xml
+    sha256: d237264a4ad5916970e822a66e6390775285849064f69363a8210a71a420c682
+    licence: CC-BY-4.0
+    source: Created manually as original programmatic SVG vector artwork for the
+      BaitQuest Nigerian financial-services mission catalogue (fictional
+      organisations only; no third-party or AI-generated external assets)
+    attribution: BaitQuest Mission Authoring Team (CC-BY-4.0)
+    alt_text: Procurement email from lookalike domain vanguardtradesupply-ng.com
+      attaching a revised supplier bank mandate changing settlement bank and
+      account number for an NGN 18,200,000 invoice
+    decorative: false

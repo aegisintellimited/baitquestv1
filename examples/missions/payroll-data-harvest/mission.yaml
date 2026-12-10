@@ -1,0 +1,58 @@
+content_schema_version: "0.1"
+id: payroll-data-harvest
+version: 1.0.0
+content_license: CC-BY-4.0
+title: Urgent HR Payroll Verification
+description: Triage four pre-payday HR and payroll requests involving staff
+  BVN/salary exports and bank-account changes.
+estimated_minutes: 5
+learning_objectives:
+  - Recognise bulk payroll and employee PII/BVN harvesting lures disguised as
+    executive or audit requests
+  - Detect payroll-redirection attempts sent from personal or unverified email
+    accounts
+  - Distinguish verified self-service HRIS workflows from high-risk off-channel
+    payroll edits
+start_scene_id: classify-payroll-requests
+scenes:
+  - id: classify-payroll-requests
+    type: challenge
+    title: Triage the Pre-Payday Queue
+    body: Monthly salary processing closes at noon. Four requests have landed on the
+      HR Payroll Desk. Classify each request into either "Approved HR Workflow"
+      or "Block & Escalate" using drag-and-drop or the category buttons.
+    asset_id: payroll-triage-desk
+    interactions:
+      - id: triage-payroll-items
+        type: drag_and_drop
+        prompt: Classify all four payroll and employee-data requests accurately.
+        asset_id: payroll-triage-desk
+        items:
+          - id: bulk-bvn-excel-export
+            label: "Request A: Lookalike email asking for an unencrypted Excel export of all
+              420 staff bank accounts, BVN refs, and net pay"
+          - id: gmail-salary-switch
+            label: "Request B: Personal Gmail message asking to redirect a manager’s salary
+              to a third-party wallet before noon"
+          - id: hris-verified-account-update
+            label: "Request C: SSO/MFA HRIS portal salary-account update in the employee’s
+              own name, confirmed by HR staff-directory callback"
+          - id: internal-pension-signoff
+            label: "Request D: Finance Controller maker-checker sign-off request inside the
+              encrypted internal payroll system for monthly pension remittance"
+        zones:
+          - id: approved-workflow
+            label: Approved HR Workflow
+            accepts_multiple: true
+          - id: block-and-escalate
+            label: Block & Escalate
+            accepts_multiple: true
+        submission:
+          allow_unplaced_items: false
+          allow_multiple_items_per_zone: true
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Payroll Controls Verified
+    body: Your triage is recorded. Review the feedback to protect employee salary
+      accounts and personal data from payroll fraud.

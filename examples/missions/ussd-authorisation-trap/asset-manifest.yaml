@@ -1,0 +1,14 @@
+assets:
+  - id: ussd-trap-screen
+    path: assets/ussd-trap-screen.svg
+    media_type: image/svg+xml
+    sha256: ed8874ebe570623c31a87a61702fd94a8beba7a1da017f85ccd552a105879342
+    licence: CC-BY-4.0
+    source: Created manually as original programmatic SVG vector artwork for the
+      BaitQuest Nigerian financial-services mission catalogue (fictional
+      organisations only; no third-party or AI-generated external assets)
+    attribution: BaitQuest Mission Authoring Team (CC-BY-4.0)
+    alt_text: Smartphone screen displaying a spoofed debit warning SMS and a
+      caller-supplied USSD dial string *774*2*380000*0148892014# disguised as a
+      reversal code
+    decorative: false

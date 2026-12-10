@@ -1,0 +1,80 @@
+content_schema_version: "0.1"
+id: fake-credit-alert-release
+version: 1.0.0
+content_license: CC-BY-4.0
+title: Alert Received, Money Missing?
+description: Inspect a suspicious Naira credit alert and core banking ledger
+  mismatch at a branch merchant desk before releasing high-value goods.
+estimated_minutes: 4
+learning_objectives:
+  - Spot structural inconsistencies in fabricated SMS credit alerts and cropped
+    transfer receipts
+  - Always verify funds settlement inside the authoritative core banking or
+    merchant settlement ledger
+  - Resist customer urgency and social pressure to release goods or vouchers
+    before cleared settlement
+start_scene_id: verify-credit-alert
+scenes:
+  - id: verify-credit-alert
+    type: investigation
+    title: Credit Alert vs Live Ledger
+    body: At the ZumaPay Ikeja Merchant Desk, a walk-in buyer claims to have
+      transferred ₦1,850,000 for high-value settlement vouchers. They display an
+      SMS credit alert and pressure you to release the order immediately before
+      their flight. Examine both screens before making a decision.
+    asset_id: fake-credit-alert
+    interactions:
+      - id: spot-fake-alert-clues
+        type: hotspot
+        prompt: Select all three areas on the evidence screen that prove this credit
+          alert cannot be trusted.
+        asset_id: fake-credit-alert
+        response_required: true
+        hotspots:
+          - id: unofficial-sender-id
+            label: Unofficial SMS sender ID (BankAlert from a personal mobile number)
+            region:
+              x: 6
+              y: 24
+              width: 41
+              height: 11
+          - id: altered-sms-balance
+            label: Future timestamp and impossible available balance that omits the opening
+              balance
+            region:
+              x: 6
+              y: 38
+              width: 41
+              height: 29
+          - id: core-ledger-zero-inflow
+            label: Live core banking ledger shows NGN 0.00 inflow and no matching NIP
+              reference
+            region:
+              x: 52
+              y: 29
+              width: 42
+              height: 33
+      - id: decide-voucher-release
+        type: single_choice
+        prompt: How should you respond to the buyer insisting on immediate voucher
+          release?
+        response_required: true
+        options:
+          - id: release-with-id-copy
+            label: Photocopy the buyer’s ID card and release the vouchers now so they do not
+              miss their flight
+          - id: hold-until-ledger-settles
+            label: Decline release until cleared funds appear in the live core settlement
+              ledger, and alert the Branch Operations Supervisor and Fraud Desk
+          - id: release-half-order
+            label: Release half the vouchers as goodwill while waiting for the NIP transfer
+              to appear later
+          - id: accept-printed-receipt
+            label: Ask the buyer to WhatsApp their transfer receipt PDF and release once it
+              looks clear
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Settlement Integrity Protected
+    body: Your assessment is recorded. Review the feedback to reinforce strict
+      ledger-first payment verification at branch and merchant desks.

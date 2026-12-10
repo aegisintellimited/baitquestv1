@@ -1,0 +1,59 @@
+content_schema_version: "0.1"
+id: data-handling-channel-triage
+version: 1.0.0
+content_license: CC-BY-4.0
+title: Where Does This File Belong?
+description: Classify four everyday workplace document-sharing and AI-prompting
+  actions across Lagos and Abuja operations.
+estimated_minutes: 4
+learning_objectives:
+  - Distinguish approved institutional channels from high-risk consumer
+    messaging and public AI tools
+  - Protect customer KYC, BVN, NIN, and credit-committee records from
+    unauthorised external exposure
+  - Apply least-privilege and data-classification principles in routine office
+    collaboration
+start_scene_id: classify-data-channels
+scenes:
+  - id: classify-data-channels
+    type: challenge
+    title: Safe Channel or Policy Violation?
+    body: Everyday data leaks rarely involve sophisticated hackers—they happen when
+      sensitive customer files move through convenience apps. Classify each of
+      these four workplace actions into "Approved Secure Channel" or "Policy
+      Violation / High Risk".
+    asset_id: data-channel-triage
+    interactions:
+      - id: triage-data-handling
+        type: drag_and_drop
+        prompt: Place each workplace data-handling action into the right category.
+        asset_id: data-channel-triage
+        items:
+          - id: whatsapp-nin-bvn
+            label: "Action 1: Photographing customer NIN & BVN slips on a personal phone and
+              forwarding them in a WhatsApp group"
+          - id: public-ai-credit-memo
+            label: "Action 2: Pasting an unredacted corporate loan dossier with account
+              numbers into a free public AI chatbot"
+          - id: encrypted-dms-kyc
+            label: "Action 3: Uploading customer onboarding documents into the encrypted
+              internal DMS restricted to the KYC Review group"
+          - id: public-tariff-brochure
+            label: "Action 4: Emailing the marketing-approved public savings tariff brochure
+              to a prospective customer"
+        zones:
+          - id: approved-channel
+            label: Approved Secure Channel
+            accepts_multiple: true
+          - id: policy-violation
+            label: Policy Violation / High Risk
+            accepts_multiple: true
+        submission:
+          allow_unplaced_items: false
+          allow_multiple_items_per_zone: true
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Data Classification Complete
+    body: Your classifications have been recorded. Review the feedback to keep
+      customer PII and restricted corporate files inside approved channels.

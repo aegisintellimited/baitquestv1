@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Apex Trust Bank — HR Payroll Operations Desk">
+  <rect width="960" height="600" fill="#0f172a" rx="16"/>
+  <rect x="20" y="20" width="920" height="560" fill="#1e293b" stroke="#334155" stroke-width="2" rx="12"/>
+  <rect x="20" y="20" width="920" height="64" fill="#111827" rx="12"/>
+  <rect x="20" y="68" width="920" height="16" fill="#111827"/>
+  <circle cx="48" cy="52" r="7" fill="#ef4444"/>
+  <circle cx="70" cy="52" r="7" fill="#f59e0b"/>
+  <circle cx="92" cy="52" r="7" fill="#10b981"/>
+  <text x="118" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">Apex Trust Bank — HR Payroll Operations Desk</text>
+  <text x="118" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Pre-Salary Run Triage · 420 Active Staff · Monthly Cut-Off Day</text>
+  <rect x="740" y="36" width="180" height="30" fill="#0f2942" stroke="#38bdf8" stroke-width="1" rx="6"/>
+  <text x="830" y="56" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">PAYROLL TRIAGE</text>
+
+  <!-- 4 Request Cards Grid -->
+  <rect x="44" y="106" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="64" y="136" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">REQUEST A · EXTERNAL EMAIL ATTACHMENT REQUEST</text>
+  <text x="64" y="164" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">"Head of Finance" (finance-exec@apextrust-hr.org)</text>
+  <text x="64" y="190" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Asks for an unencrypted Excel sheet containing all 420</text>
+  <text x="64" y="210" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">staff names, salary bank account numbers, BVN refs,</text>
+  <text x="64" y="230" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">and net pay "for quick external board review".</text>
+  <text x="64" y="286" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Lookalike external domain · Bulk PII export</text>
+
+  <rect x="492" y="106" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="512" y="136" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">REQUEST B · SALARY ACCOUNT REDIRECTION</text>
+  <text x="512" y="164" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Senior Manager via Personal Webmail (gmail.com)</text>
+  <text x="512" y="190" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">"My work laptop crashed while travelling to Kano.</text>
+  <text x="512" y="210" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Please switch my salary account today to a new</text>
+  <text x="512" y="230" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">third-party wallet before payroll closes at noon."</text>
+  <text x="512" y="286" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Unverified personal email · Bypassing HRIS</text>
+
+  <rect x="44" y="340" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="64" y="370" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">REQUEST C · AUTHENTICATED HRIS PORTAL UPDATE</text>
+  <text x="64" y="398" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Branch Officer via SSO-Protected HRIS Portal</text>
+  <text x="64" y="424" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Employee logged into internal HRIS with MFA, submitted</text>
+  <text x="64" y="444" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">a salary-account update in their own name, and</text>
+  <text x="64" y="464" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">completed HR callback verification on their staff line.</text>
+  <text x="64" y="520" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Dual-verified · Matches account holder name</text>
+
+  <rect x="492" y="340" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="512" y="370" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">REQUEST D · INTERNAL PENSION REMITTANCE CHECK</text>
+  <text x="512" y="398" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Finance Controller inside Payroll Approval Queue</text>
+  <text x="512" y="424" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Logged inside the internal payroll system requesting</text>
+  <text x="512" y="444" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">standard dual-maker/checker sign-off on the monthly</text>
+  <text x="512" y="464" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">pension remittance schedule via encrypted portal.</text>
+  <text x="512" y="520" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Authorised internal workflow · Maker-checker</text>
+
+</svg>

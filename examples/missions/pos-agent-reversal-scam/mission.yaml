@@ -1,0 +1,95 @@
+content_schema_version: "0.1"
+id: pos-agent-reversal-scam
+version: 1.0.0
+content_license: CC-BY-4.0
+title: The Double-Debit Reversal
+description: Handle a declined POS cash-out dispute and an unsolicited caller
+  demanding a terminal PIN override at an agency banking outlet.
+estimated_minutes: 5
+learning_objectives:
+  - Recognise coordinated POS reversal and fake terminal-support scams at agency
+    banking desks
+  - Refuse unsolicited instructions to enter supervisor PINs or test transfers
+    on a live POS terminal
+  - Direct disputed declined transactions through the official bank/agent
+    dispute settlement workflow
+start_scene_id: investigate-pos-dispute
+scenes:
+  - id: investigate-pos-dispute
+    type: investigation
+    title: Declined Cash-Out & Urgent Support Call
+    body: At your Wuse II ZumaPay agency outlet, a ₦250,000 POS cash-out prints
+      Declined (Issuer Timeout). The customer demands cash right away, and two
+      minutes later an unsolicited caller claiming to be ZumaPay Terminal
+      Support asks you to run a "reversal sequence" on the POS. Inspect the
+      evidence carefully.
+    asset_id: pos-reversal-evidence
+    interactions:
+      - id: inspect-pos-red-flags
+        type: inspect
+        prompt: Select all three evidence areas showing why both the immediate cash
+          demand and the support call are fraudulent.
+        asset_id: pos-reversal-evidence
+        response_required: true
+        hotspots:
+          - id: declined-zero-credit
+            label: POS receipt confirms Declined (Code 91) with NGN 0.00 credited to agent
+              wallet
+            region:
+              x: 7
+              y: 31
+              width: 35
+              height: 18
+          - id: unlisted-support-caller
+            label: Unsolicited caller using an unlisted personal mobile number and freeze
+              threats
+            region:
+              x: 50
+              y: 25
+              width: 43
+              height: 19
+          - id: disguised-pos-transfer
+            label: Caller instruction disguises an outbound NGN 250,000 transfer and
+              requests your PIN/OTP
+            region:
+              x: 50
+              y: 48
+              width: 43
+              height: 26
+      - id: handle-support-caller
+        type: single_choice
+        prompt: How must you respond to the caller asking you to enter the "reversal
+          code" and Supervisor PIN?
+        response_required: true
+        options:
+          - id: follow-caller-steps
+            label: Enter the code on the POS transfer menu quickly so your agent float is
+              not frozen
+          - id: hang-up-and-report-caller
+            label: End the call immediately without entering any PIN or OTP, and report the
+              number via the official ZumaPay Agent Support channel
+          - id: give-pin-keep-otp
+            label: Enter the destination account and PIN on the POS, but refuse to read out
+              the OTP
+      - id: handle-customer-dispute
+        type: single_choice
+        prompt: What is the proper way to handle the customer’s ₦250,000
+          declined-transaction claim?
+        response_required: true
+        options:
+          - id: hand-out-cash-now
+            label: Pay the customer NGN 250,000 from your cash till and assume ZumaPay will
+              credit you tomorrow
+          - id: log-rrn-dispute-no-cash
+            label: Do not disburse cash on a declined receipt; provide the printed RRN/STAN
+              slip and log a formal dispense-error dispute so the issuing bank
+              auto-reverses
+          - id: swipe-card-again-immediately
+            label: Ask the customer to hand over their card and PIN so you can retry on a
+              second terminal
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Agent Float Safeguarded
+    body: Your decisions are recorded. Review the feedback to keep POS terminals and
+      agent floats protected from reversal and impersonation fraud.

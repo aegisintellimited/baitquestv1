@@ -1,0 +1,53 @@
+mission_id: pos-agent-reversal-scam
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  inspect-pos-red-flags:
+    response_type: evidence_ids
+    scoring:
+      mode: all_required
+      points: 40
+      required_evidence_ids:
+        - declined-zero-credit
+        - unlisted-support-caller
+        - disguised-pos-transfer
+      partial_credit:
+        enabled: true
+        points_per_required_item: 12
+    feedback:
+      correct: Spot on. A declined POS slip with zero wallet credit, an unsolicited
+        personal-number caller using scare tactics, and a disguised transfer
+        menu request are classic indicators of coordinated agent-banking fraud.
+      partial: "Good start, but make sure you inspect all three clues: the declined
+        receipt showing zero agent credit, the unlisted caller, and the
+        disguised outbound transfer/PIN request."
+      incorrect: "Look carefully at both panels: no value settled into your float, and
+        the caller is trying to trick you into transferring NGN 250,000 out of
+        your own wallet."
+  handle-support-caller:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 30
+      correct_option_id: hang-up-and-report-caller
+    feedback:
+      correct: Correct. Legitimate terminal support never clears reversals through the
+        POS Transfer menu and never asks for your Supervisor PIN or OTP.
+      incorrect: Dangerous. Following the caller’s menu steps transfers real money
+        from your agent float to the fraudster’s account.
+  handle-customer-dispute:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 30
+      correct_option_id: log-rrn-dispute-no-cash
+    feedback:
+      correct: Correct. Never hand out cash for a declined receipt. The customer’s
+        issuing bank reconciles failed timeout debits using the RRN/STAN through
+        formal dispute channels.
+      incorrect: Unsafe. Paying cash on a declined transaction leaves the agent out of
+        pocket once the customer’s bank reverses the timeout debit—and never
+        collect a customer’s card PIN.

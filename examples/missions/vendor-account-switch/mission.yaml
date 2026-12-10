@@ -1,0 +1,93 @@
+content_schema_version: "0.1"
+id: vendor-account-switch
+version: 1.0.0
+content_license: CC-BY-4.0
+title: Revised Supplier Bank Mandate
+description: Investigate a lookalike-domain supplier email requesting an
+  ₦18,200,000 invoice be redirected to a new bank account.
+estimated_minutes: 5
+learning_objectives:
+  - Spot lookalike supplier domains and sudden "tax audit" pretexts for changing
+    settlement bank accounts
+  - Refuse callback numbers printed inside the suspicious change request itself
+  - Enforce formal vendor master-file verification using pre-registered
+    corporate contact records before updating payment details
+start_scene_id: audit-vendor-mandate
+scenes:
+  - id: audit-vendor-mandate
+    type: investigation
+    title: Last-Minute Supplier Account Switch
+    body: One hour before the weekly supplier payment run, Procurement receives an
+      email from "Vanguard Trade & Supply Ltd" requesting that an approved
+      ₦18,200,000 ATM maintenance invoice be redirected to a different bank
+      account due to a "tax reconciliation". Examine the email and mandate
+      letter.
+    asset_id: vendor-mandate-letter
+    interactions:
+      - id: inspect-mandate-anomalies
+        type: inspect
+        prompt: Select all three evidence areas that point to supplier impersonation and
+          invoice diversion fraud.
+        asset_id: vendor-mandate-letter
+        response_required: true
+        hotspots:
+          - id: lookalike-vendor-domain
+            label: Lookalike sender domain (vanguardtradesupply-ng.com) differs from
+              registered domain on file
+            region:
+              x: 5
+              y: 17
+              width: 91
+              height: 20
+          - id: switched-bank-and-entity-name
+            label: Sudden switch to a different bank and altered entity name ("Vanguard
+              Trade Desk Ltd") under urgency
+            region:
+              x: 5
+              y: 40
+              width: 48
+              height: 53
+          - id: attacker-supplied-callback
+            label: Email discourages calling registered landlines and pushes an unverified
+              mobile number in the signature
+            region:
+              x: 57
+              y: 49
+              width: 36
+              height: 19
+      - id: verify-vendor-change
+        type: single_choice
+        prompt: How should you verify whether Vanguard Trade & Supply Ltd genuinely
+          requested a bank account update?
+        response_required: true
+        options:
+          - id: call-signature-mobile
+            label: Call the +234 708 555 0191 number provided in the email signature to hear
+              their confirmation
+          - id: call-vendor-master-file
+            label: Call the pre-registered contact stored in the approved Vendor Master File
+              (+234 1 555 0104) and require the formal vendor change-control
+              process
+          - id: reply-asking-cac-cert
+            label: Reply to the email asking the sender to attach a PDF copy of their
+              company registration certificate
+      - id: handle-invoice-batch
+        type: single_choice
+        prompt: What should happen to the ₦18,200,000 invoice in today’s payment batch?
+        response_required: true
+        options:
+          - id: hold-batch-alert-ap-infosec
+            label: Place the bank-detail change on hold, block any unverified master-file
+              edit, and alert Accounts Payable and Information Security
+          - id: pay-new-account-keep-email
+            label: Process the payment to the new account and archive the email as proof
+              that the vendor asked for it
+          - id: split-between-both-accounts
+            label: Send half to the old account and half to the new account until
+              reconciliation completes
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Supplier Fraud Prevented
+    body: Your decisions have been recorded. Review the feedback to keep vendor
+      master-file governance and payment batches resilient.

@@ -1,0 +1,81 @@
+content_schema_version: "0.1"
+id: fake-audit-compliance-notice
+version: 1.0.0
+content_license: CC-BY-4.0
+title: Unscheduled Audit Data Demand
+description: Evaluate a coercive external email posing as a banking inspection
+  taskforce demanding immediate upload of KYC and admin logs.
+estimated_minutes: 5
+learning_objectives:
+  - Identify spoofed audit and regulatory inspection correspondence using
+    non-official domains and external file-drop links
+  - Resist coercive 4-hour operational-sanction threats designed to bypass
+    governance review
+  - Route every external inspection or audit data request through the Chief
+    Audit Executive and Compliance Officer
+start_scene_id: review-audit-notice
+scenes:
+  - id: review-audit-notice
+    type: investigation
+    title: The 4-Hour "Special Inspection" Notice
+    body: An alarming email arrives claiming an unscheduled banking inspection
+      requires you to upload the complete customer KYC register, privileged
+      core-banking admin roster, and settlement logs within 4 hours or face
+      immediate operational restriction. Examine the notice carefully.
+    asset_id: fake-audit-notice
+    interactions:
+      - id: inspect-audit-red-flags
+        type: inspect
+        prompt: Select all three warning signs proving this inspection demand is a
+          sophisticated data-exfiltration lure.
+        asset_id: fake-audit-notice
+        response_required: true
+        hotspots:
+          - id: spoofed-audit-domain-replyto
+            label: Unofficial sender domain (.org) paired with a mismatched Reply-To address
+              (maildrop-secure.net)
+            region:
+              x: 7
+              y: 20
+              width: 86
+              height: 14
+          - id: coercive-kyc-admin-demand
+            label: Coercive 4-hour threat demanding unencrypted customer KYC data and
+              privileged admin exports
+            region:
+              x: 7
+              y: 37
+              width: 86
+              height: 27
+          - id: external-filedrop-link
+            label: External third-party .xyz file-drop URL urging you to skip internal
+              governance routing
+            region:
+              x: 7
+              y: 66
+              width: 86
+              height: 15
+      - id: choose-audit-escalation
+        type: single_choice
+        prompt: How must you handle this correspondence?
+        response_required: true
+        options:
+          - id: upload-partial-sample
+            label: Upload a smaller sample of 50 customer records to the portal link to buy
+              time for Compliance
+          - id: do-not-upload-escalate-audit-compliance
+            label: Do not click the link or export any records; immediately escalate the
+              email to the Chief Compliance Officer, Chief Audit Executive, and
+              Information Security for independent verification
+          - id: reply-asking-extension
+            label: Reply to the Reply-To address requesting a 48-hour extension and
+              attaching your official staff signature
+          - id: delete-silently
+            label: Delete the email immediately without notifying Compliance, Internal
+              Audit, or InfoSec
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Governance & Data Integrity Upheld
+    body: Your assessment has been logged. Review the feedback to reinforce official
+      verification for external audit and compliance requests.

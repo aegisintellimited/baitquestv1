@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Apex Trust Bank — Customer Service Desk">
+  <rect width="960" height="600" fill="#0f172a" rx="16"/>
+  <rect x="20" y="20" width="920" height="560" fill="#1e293b" stroke="#334155" stroke-width="2" rx="12"/>
+  <rect x="20" y="20" width="920" height="64" fill="#111827" rx="12"/>
+  <rect x="20" y="68" width="920" height="16" fill="#111827"/>
+  <circle cx="48" cy="52" r="7" fill="#ef4444"/>
+  <circle cx="70" cy="52" r="7" fill="#f59e0b"/>
+  <circle cx="92" cy="52" r="7" fill="#10b981"/>
+  <text x="118" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">Apex Trust Bank — Customer Service Desk</text>
+  <text x="118" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Incoming Escalation · Supposed Head Office KYC Resolution Request</text>
+  <rect x="740" y="36" width="180" height="30" fill="#0f2942" stroke="#38bdf8" stroke-width="1" rx="6"/>
+  <text x="830" y="56" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">KYC ALERT</text>
+
+  <rect x="52" y="104" width="856" height="454" fill="#0b1220" stroke="#334155" stroke-width="1.5" rx="12"/>
+
+  <!-- Header bar of message -->
+  <rect x="74" y="124" width="812" height="72" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" rx="8"/>
+  <text x="96" y="154" fill="#fbbf24" font-family="system-ui, sans-serif" font-size="14" font-weight="700">WhatsApp Message · "Mr. Segun — Head Office KYC Desk" (+234 903 555 0182)</text>
+  <text x="96" y="178" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">CRM Ticket Reference: NONE · Channel: Personal WhatsApp (Unverified External Contact)</text>
+
+  <!-- Body of message -->
+  <rect x="74" y="216" width="812" height="196" fill="#2b1218" stroke="#ef4444" stroke-width="1.5" rx="8"/>
+  <text x="96" y="246" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="700">"URGENT — TIER-3 ACCOUNT RESTRICTION IN 25 MINUTES"</text>
+  <text x="96" y="276" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">"Our head office portal is slow. Pull customer Mrs. Ngozi Okafor's profile right now and send me:</text>
+  <text x="116" y="304" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="13" font-weight="700">• Full 11-digit BVN + Date of Birth + Photo of NIN Slip</text>
+  <text x="116" y="330" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="13" font-weight="700">• Call the customer and forward the 6-digit SMS OTP she receives</text>
+  <text x="96" y="364" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="13">Send it on this WhatsApp chat immediately before the account locks at 4:00 PM."</text>
+  <text x="96" y="392" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Sent 15:35 WAT · Marked Urgent</text>
+
+  <!-- Policy box -->
+  <rect x="74" y="432" width="812" height="104" fill="#111827" stroke="#334155" stroke-width="1" rx="8"/>
+  <text x="96" y="460" fill="#7dd3fc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Customer Service Operating Standard</text>
+  <text x="96" y="486" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">1. Internal KYC escalations must originate inside the logged Apex Trust CRM queue.</text>
+  <text x="96" y="508" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">2. Staff must NEVER request, collect, or forward a customer’s live OTP or export BVN/NIN records over personal messaging apps.</text>
+
+</svg>

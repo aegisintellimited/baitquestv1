@@ -1,0 +1,43 @@
+mission_id: ussd-authorisation-trap
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  identify-ussd-indicators:
+    response_type: evidence_ids
+    scoring:
+      mode: all_required
+      points: 45
+      required_evidence_ids:
+        - panic-sms-countdown
+        - disguised-ussd-transfer-syntax
+        - ussd-pin-authorisation-demand
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: Excellent analysis. The panic countdown, the transfer syntax disguised
+        as a cancellation reference, and the request for your USSD PIN are the
+        exact mechanics of USSD social-engineering fraud.
+      partial: "You identified part of the scam. Look closely at all three elements:
+        the spoofed panic SMS, the transfer amount/account embedded in
+        *774*2*..., and the PIN authorisation prompt."
+      incorrect: Inspect the SMS alert, the structure of the dial string
+        (*774*2*amount*account#), and the PIN demand. Fraudsters rely on victims
+        not reading the digits in the USSD string.
+  choose-ussd-action:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 55
+      correct_option_id: hang-up-check-official-app
+    feedback:
+      correct: Correct. Hanging up and checking your account independently through the
+        official app or published bank helpline completely removes the
+        attacker’s leverage—and reporting the number helps protect colleagues
+        and customers.
+      incorrect: Risky. Dialling attacker-supplied USSD codes—even "just to
+        check"—risks accidental confirmation or locking your own USSD profile,
+        and fraudsters sometimes know partial account details from prior leaks.

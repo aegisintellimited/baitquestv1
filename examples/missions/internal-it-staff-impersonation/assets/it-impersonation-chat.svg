@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Apex Trust Bank — Port Harcourt Branch Workstation">
+  <rect width="960" height="600" fill="#0f172a" rx="16"/>
+  <rect x="20" y="20" width="920" height="560" fill="#1e293b" stroke="#334155" stroke-width="2" rx="12"/>
+  <rect x="20" y="20" width="920" height="64" fill="#111827" rx="12"/>
+  <rect x="20" y="68" width="920" height="16" fill="#111827"/>
+  <circle cx="48" cy="52" r="7" fill="#ef4444"/>
+  <circle cx="70" cy="52" r="7" fill="#f59e0b"/>
+  <circle cx="92" cy="52" r="7" fill="#10b981"/>
+  <text x="118" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">Apex Trust Bank — Port Harcourt Branch Workstation</text>
+  <text x="118" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Desk Call + Direct Chat · Purported Head Office Core Banking IT Patch</text>
+  <rect x="740" y="36" width="180" height="30" fill="#0f2942" stroke="#38bdf8" stroke-width="1" rx="6"/>
+  <text x="830" y="56" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">IT VERIFICATION</text>
+
+  <rect x="44" y="102" width="872" height="456" fill="#0b1220" stroke="#334155" stroke-width="1.5" rx="12"/>
+
+  <!-- Hotspot 1: Missing ticket & external guest tag -->
+  <rect x="66" y="120" width="828" height="82" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" rx="8"/>
+  <text x="86" y="148" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="13" font-weight="700">CHAT: "Tunde — Core Banking IT Support"  [EXTERNAL / UNVERIFIED GUEST]</text>
+  <text x="86" y="172" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">IT Service Desk Ticket #: NONE ("Too urgent to log a ticket first")</text>
+  <text x="86" y="192" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Also calling your branch desk phone from a withheld caller ID</text>
+
+  <!-- Hotspot 2: External remote-access utility link -->
+  <rect x="66" y="218" width="828" height="122" fill="#2b1218" stroke="#ef4444" stroke-width="1.5" rx="8"/>
+  <text x="86" y="248" fill="#fca5a5" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Step 1 Requested: Download Unapproved Remote Support Utility</text>
+  <text x="86" y="276" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12.5">"Your branch settlement queue is throwing errors. Download and run our quick patch</text>
+  <text x="86" y="298" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="13" font-weight="700">https://apextrust-helpdesk-fix.net/QuickRemoteSupport.exe</text>
+  <text x="86" y="322" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Click 'Run Anyway' if Windows Defender warns you — it's an internal build."</text>
+
+  <!-- Hotspot 3: Hardware token / MFA code request -->
+  <rect x="66" y="356" width="828" height="114" fill="#1e1b2e" stroke="#a855f7" stroke-width="1.5" rx="8"/>
+  <text x="86" y="384" fill="#d8b4fe" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Step 2 Requested: Read Out Your Hardware Token / MFA Code</text>
+  <text x="86" y="412" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12.5">"Once you open the tool, read me the 6-digit code from your Core Banking hardware token</text>
+  <text x="86" y="434" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12.5">so I can resynchronise your settlement operator profile from Head Office."</text>
+  <text x="86" y="456" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="11">WARNING: Sharing an MFA code hands full session control to the caller.</text>
+
+  <rect x="66" y="486" width="828" height="54" fill="#0f241f" stroke="#10b981" stroke-width="1" rx="8"/>
+  <text x="480" y="518" text-anchor="middle" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="12" font-weight="700">Official IT Support works through logged Service Desk tickets, managed endpoint tools, and NEVER asks for MFA codes.</text>
+
+</svg>

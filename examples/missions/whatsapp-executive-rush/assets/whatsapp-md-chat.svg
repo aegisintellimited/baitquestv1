@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="WhatsApp — Unsaved Executive Contact">
+  <rect width="960" height="600" fill="#0f172a" rx="16"/>
+  <rect x="20" y="20" width="920" height="560" fill="#1e293b" stroke="#334155" stroke-width="2" rx="12"/>
+  <rect x="20" y="20" width="920" height="64" fill="#111827" rx="12"/>
+  <rect x="20" y="68" width="920" height="16" fill="#111827"/>
+  <circle cx="48" cy="52" r="7" fill="#ef4444"/>
+  <circle cx="70" cy="52" r="7" fill="#f59e0b"/>
+  <circle cx="92" cy="52" r="7" fill="#10b981"/>
+  <text x="118" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">WhatsApp — Unsaved Executive Contact</text>
+  <text x="118" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Friday 17:15 WAT · Received by Treasury Analyst, Apex Trust Bank</text>
+  <rect x="740" y="36" width="180" height="30" fill="#0f2942" stroke="#38bdf8" stroke-width="1" rx="6"/>
+  <text x="830" y="56" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">CHAT REVIEW</text>
+
+  <rect x="130" y="102" width="700" height="456" fill="#0b141a" stroke="#334155" stroke-width="1.5" rx="14"/>
+
+  <!-- Hotspot 1: Unsaved number with public headshot -->
+  <rect x="148" y="118" width="664" height="72" fill="#1f2c34" stroke="#f59e0b" stroke-width="1.5" rx="8"/>
+  <circle cx="186" cy="154" r="22" fill="#0ea5e9"/>
+  <text x="186" y="160" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">MD</text>
+  <text x="222" y="148" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="14" font-weight="700">+234 809 555 0163  (~Alhaji Bello — MD/CEO)</text>
+  <text x="222" y="170" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="11">Not in your contacts · Profile photo matches public conference bio</text>
+
+  <!-- Chat bubble 1 -->
+  <rect x="166" y="206" width="560" height="86" fill="#202c33" stroke="#334155" stroke-width="1" rx="10"/>
+  <text x="184" y="232" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13">Good evening. I am using my private line — currently in a closed-door</text>
+  <text x="184" y="254" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13">board session in Victoria Island. Are you still at the Treasury desk?</text>
+  <text x="690" y="280" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">17:14</text>
+
+  <!-- Hotspot 2: Urgent off-book Naira payment to third-party account -->
+  <rect x="166" y="306" width="590" height="114" fill="#2b1218" stroke="#ef4444" stroke-width="1.5" rx="10"/>
+  <text x="184" y="332" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">I need an urgent NGN 6,400,000 stakeholder settlement sent BEFORE 5:45 PM.</text>
+  <text x="184" y="358" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12">Beneficiary: Crescent Global Ventures · Acct: 2049182736 (MetroBank)</text>
+  <text x="184" y="382" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">Treat as priority. I will sign the payment memo first thing Monday morning.</text>
+  <text x="738" y="408" text-anchor="end" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">17:16</text>
+
+  <!-- Hotspot 3: Secrecy & bypass directive -->
+  <rect x="166" y="434" width="590" height="96" fill="#1e1b2e" stroke="#a855f7" stroke-width="1.5" rx="10"/>
+  <text x="184" y="462" fill="#d8b4fe" font-family="system-ui, sans-serif" font-size="13" font-weight="700">CONFIDENTIAL — DO NOT EMAIL MY EA OR FINANCE OPS</text>
+  <text x="184" y="488" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12">"This is a sensitive acquisition matter. Do not call my office line or copy</text>
+  <text x="184" y="510" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12">Treasury Control yet. Just confirm once the transfer is pushed."</text>
+
+</svg>

@@ -1,0 +1,14 @@
+assets:
+  - id: whatsapp-md-chat
+    path: assets/whatsapp-md-chat.svg
+    media_type: image/svg+xml
+    sha256: 0e5c39b9bca9076cd1d8d49cf6dfc5a5812e4aee88c2bfcbda4823ba6e7f4b93
+    licence: CC-BY-4.0
+    source: Created manually as original programmatic SVG vector artwork for the
+      BaitQuest Nigerian financial-services mission catalogue (fictional
+      organisations only; no third-party or AI-generated external assets)
+    attribution: BaitQuest Mission Authoring Team (CC-BY-4.0)
+    alt_text: WhatsApp chat screen from an unsaved Nigerian mobile number using the
+      Managing Director portrait, requesting an urgent NGN 6,400,000 off-book
+      transfer while forbidding emailing Finance Ops
+    decorative: false

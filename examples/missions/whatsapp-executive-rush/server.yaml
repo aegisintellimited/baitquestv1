@@ -1,0 +1,41 @@
+mission_id: whatsapp-executive-rush
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  spot-whatsapp-impersonation:
+    response_type: hotspot_ids
+    scoring:
+      mode: hotspot_selection
+      points: 45
+      required_evidence_ids:
+        - unsaved-number-public-photo
+        - urgent-unapproved-transfer
+        - secrecy-bypass-controls
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: Excellent work. An unfamiliar mobile number reusing a public photo,
+        artificial Friday-evening urgency, and orders to bypass Treasury Control
+        are textbook WhatsApp executive impersonation.
+      partial: "You found some of the indicators, but check all three: the unsaved
+        number/public photo, the undocumented urgent payment, and the secrecy
+        instruction."
+      incorrect: Look closely at the contact header, the urgent third-party payment
+        request, and the demand not to contact the EA or Treasury Control.
+  respond-to-whatsapp-md:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 55
+      correct_option_id: verify-official-channel-and-escalate
+    feedback:
+      correct: Correct. Authentic executives respect dual-control payment governance.
+        Always verify through known corporate channels and alert
+        InfoSec/Treasury Control so other staff are warned.
+      incorrect: Unsafe. Chatting back with the attacker, disbursing partial funds, or
+        failing to report allows the same impersonator to target another
+        colleague on the team.

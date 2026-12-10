@@ -1,0 +1,41 @@
+mission_id: internal-it-staff-impersonation
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  spot-it-impersonation-clues:
+    response_type: hotspot_ids
+    scoring:
+      mode: hotspot_selection
+      points: 45
+      required_evidence_ids:
+        - external-guest-no-ticket
+        - unapproved-remote-exe
+        - mfa-token-harvest
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: Excellent vigilance. An unverified guest contact without a Service Desk
+        ticket, an external remote-access .exe download, and an MFA code demand
+        are clear signs of an intrusion attempt.
+      partial: "Good catch, but check all three indicators: the external guest/missing
+        ticket, the unapproved external .exe installer, and the request for your
+        hardware token code."
+      incorrect: Examine the caller’s external tag and missing ticket, the lookalike
+        .net installer link, and the request for your 6-digit MFA code.
+  choose-it-response:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 55
+      correct_option_id: refuse-verify-service-desk
+    feedback:
+      correct: Correct. Never download unapproved remote-access software or disclose
+        MFA codes to anyone. Always verify through the official IT Service Desk
+        and alert InfoSec immediately.
+      incorrect: Unsafe. Running an attacker’s remote tool gives them persistent
+        workstation access even without your MFA code, and forwarding the link
+        puts colleagues at risk.

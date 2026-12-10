@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="ZumaPay Merchant Desk — Ikeja Branch">
+  <rect width="960" height="600" fill="#0f172a" rx="16"/>
+  <rect x="20" y="20" width="920" height="560" fill="#1e293b" stroke="#334155" stroke-width="2" rx="12"/>
+  <rect x="20" y="20" width="920" height="64" fill="#111827" rx="12"/>
+  <rect x="20" y="68" width="920" height="16" fill="#111827"/>
+  <circle cx="48" cy="52" r="7" fill="#ef4444"/>
+  <circle cx="70" cy="52" r="7" fill="#f59e0b"/>
+  <circle cx="92" cy="52" r="7" fill="#10b981"/>
+  <text x="118" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">ZumaPay Merchant Desk — Ikeja Branch</text>
+  <text x="118" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Payment confirmation review · Walk-in corporate voucher order (NGN 1,850,000)</text>
+  <rect x="740" y="36" width="180" height="30" fill="#0f2942" stroke="#38bdf8" stroke-width="1" rx="6"/>
+  <text x="830" y="56" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">LEDGER CHECK</text>
+
+  <!-- Left Panel: Customer Phone SMS -->
+  <rect x="44" y="102" width="414" height="456" fill="#0b1220" stroke="#334155" stroke-width="1.5" rx="12"/>
+  <text x="64" y="130" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Customer-Presented Phone SMS</text>
+
+  <!-- Hotspot 1: Unofficial sender ID (x:5..47, y:23..35 => x=48..451, y=138..210) -->
+  <rect x="56" y="144" width="390" height="62" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" rx="8"/>
+  <text x="72" y="168" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="12" font-weight="700">FROM: BankAlert (+234 701 555 0148)</text>
+  <text x="72" y="191" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12">Received 14:09 · Non-official mobile sender number</text>
+
+  <!-- Hotspot 2: Altered SMS narration & balance (x:5..47, y:38..67 => y=228..402) -->
+  <rect x="56" y="226" width="390" height="172" fill="#172033" stroke="#ef4444" stroke-width="1.5" rx="8"/>
+  <text x="72" y="252" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="13" font-weight="700">Acct: 012***8901 CR</text>
+  <text x="72" y="276" fill="#34d399" font-family="ui-monospace, monospace" font-size="14" font-weight="700">Amt: NGN 1,850,000.00</text>
+  <text x="72" y="302" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12">Desc: NIP/TRF/VOUCHER INSTANT CLR</text>
+  <text x="72" y="326" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12">Date: 09-Dec-2026 14:15 (6 mins ahead!)</text>
+  <text x="72" y="352" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12">Avail Bal: NGN 1,850,000.00</text>
+  <text x="72" y="378" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">(Previous opening balance NGN 4,320,500 missing)</text>
+
+  <rect x="56" y="416" width="390" height="122" fill="#111827" stroke="#334155" stroke-width="1" rx="8"/>
+  <text x="72" y="444" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Buyer Statement at Counter:</text>
+  <text x="72" y="468" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">"My driver is parked outside and my flight is at 4 PM.</text>
+  <text x="72" y="488" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">You already saw the credit alert — release the</text>
+  <text x="72" y="508" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">settlement vouchers now, your network is just slow!"</text>
+
+  <!-- Right Panel: Core Banking Settlement Screen -->
+  <rect x="486" y="102" width="430" height="456" fill="#0b1220" stroke="#334155" stroke-width="1.5" rx="12"/>
+  <text x="508" y="130" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13" font-weight="700">ZumaPay Core Settlement Portal (Live)</text>
+  <text x="508" y="150" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Account: 0123458901 · Ikeja Merchant Collection</text>
+
+  <!-- Hotspot 3: Core ledger zero inflow (x:52..95, y:29..62 => x=499..912, y=174..372) -->
+  <rect x="504" y="174" width="394" height="196" fill="#1e1b2e" stroke="#38bdf8" stroke-width="1.5" rx="8"/>
+  <text x="522" y="204" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">LIVE LEDGER STATUS · SYNCED 14:09:42 WAT</text>
+  <text x="522" y="236" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="15" font-weight="700">Current Balance: NGN 4,320,500.00</text>
+  <text x="522" y="264" fill="#f87171" font-family="ui-monospace, monospace" font-size="13" font-weight="700">Pending / Cleared Inflow: NGN 0.00</text>
+  <text x="522" y="294" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Last Credit: NGN 120,000.00 at 11:42 WAT</text>
+  <text x="522" y="320" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">NIP Session Reference Lookup: NO MATCH FOUND</text>
+  <text x="522" y="346" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">All official NIP transfers settle into core ledger immediately.</text>
+
+  <rect x="504" y="392" width="394" height="146" fill="#0f241f" stroke="#10b981" stroke-width="1" rx="8"/>
+  <text x="522" y="420" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Branch Operations Reminder</text>
+  <text x="522" y="446" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">SMS alerts can be spoofed using bulk-SMS tools or</text>
+  <text x="522" y="466" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">edited screenshots. Only the bank's live settlement</text>
+  <text x="522" y="486" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">ledger confirms cleared value before release.</text>
+
+</svg>

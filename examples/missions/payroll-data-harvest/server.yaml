@@ -1,0 +1,27 @@
+mission_id: payroll-data-harvest
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  triage-payroll-items:
+    response_type: item_zone_map
+    scoring:
+      mode: per_item_correct_placement
+      points_per_item: 25
+      expected_placements:
+        bulk-bvn-excel-export: block-and-escalate
+        gmail-salary-switch: block-and-escalate
+        hris-verified-account-update: approved-workflow
+        internal-pension-signoff: approved-workflow
+    feedback:
+      all_correct: Excellent triage. You blocked both the lookalike bulk BVN/payroll
+        export and the personal-webmail salary redirection while allowing
+        properly authenticated, maker-checker HRIS and payroll workflows.
+      partial: Good progress, but double-check which requests bypass authenticated
+        internal systems. Bulk staff BVN/salary exports to external addresses
+        and personal-email salary switches must always be blocked and escalated.
+      incorrect: Review each channel carefully. Never export bulk employee financial
+        records to unverified domains or alter salary bank accounts via personal
+        email without authenticated HRIS submission and independent callback.

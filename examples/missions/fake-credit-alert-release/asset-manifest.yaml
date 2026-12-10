@@ -1,0 +1,14 @@
+assets:
+  - id: fake-credit-alert
+    path: assets/fake-credit-alert.svg
+    media_type: image/svg+xml
+    sha256: 076dd5bf7960e46acbd6fcd01948a3bc8df214e962f52dd47825b93ac2ad7e0e
+    licence: CC-BY-4.0
+    source: Created manually as original programmatic SVG vector artwork for the
+      BaitQuest Nigerian financial-services mission catalogue (fictional
+      organisations only; no third-party or AI-generated external assets)
+    attribution: BaitQuest Mission Authoring Team (CC-BY-4.0)
+    alt_text: Side-by-side comparison of a buyer smartphone showing an unofficial
+      SMS credit alert from BankAlert and a teller screen showing zero incoming
+      settlement on the ZumaPay core ledger
+    decorative: false

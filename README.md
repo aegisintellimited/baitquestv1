@@ -2,132 +2,99 @@
 
 **Play Smart. Stay Secure.**
 
-BaitQuest is an open-source, self-hostable cybersecurity, privacy and fraud-awareness game platform. It delivers short, interactive missions that help employees practise safer decisions through realistic workplace scenarios.
+BaitQuest is an open-source, self-hostable cybersecurity, privacy, and fraud-awareness game platform. It delivers short, interactive missions that help employees practise safer decisions through realistic financial-services and workplace scenarios.
 
-> **Project status:** The mission authoring, validation, packaging and evaluation runtime are implemented and available for controlled testing. The current deployment is an evaluation instance, not a production-ready organisational rollout. Authentication, organisation administration, player identity, official programme scheduling and broader operational controls remain future work.
+## What Is Implemented
 
-## What is implemented
+- **15-Mission Verified Catalogue:** 5 preserved core reference scenarios + 10 Nigerian banking, agency banking, fintech, and workplace scenarios under `examples/missions/`.
+- **Campaign-Scoped Player Portal (`/player/`):** Employees sign in via Google OpenID Connect or single-use private invitation links, see only missions in their assigned campaigns, complete interactive scenarios (`inspect`, `hotspot`, `single_choice`, `drag_and_drop`), earn XP and badges, and replay completed missions in Practice Mode.
+- **Admin Console (`/admin/`):** Mandatory TOTP 2FA administrator bootstrap and login, organisation settings, participant roster management (including CSV import, invite regeneration, disable/reactivate, and permanent deletion), campaign lifecycle management, executive CSV analytics exports, hash-chained audit logs, and online SQLite backups (`VACUUM INTO`).
+- **Configurable Challenge Frequency:** Six calendar-aligned scheduling cadences (`hourly`, `daily`, `weekly`, `monthly`, `quarterly`, `annually`) configurable by administrators at organisation and campaign levels with IANA timezone support, duplicate-period prevention, and full preservation of user history/scores on schedule changes. See [docs/challenge-frequency.md](docs/challenge-frequency.md).
+- **Server-Authoritative Mission Package Contract (v0.1):** Strict separation of player-facing `mission.yaml` from server-only `server.yaml` scoring, answers, and feedback, with dynamic package discovery and immutable `package_snapshots` versioning.
 
-BaitQuest currently includes:
+## Complete 15-Mission Catalogue
 
-- A browser-based player interface for discovering and completing missions.
-- A mission package contract (v0.1) separating player-facing content from server-authoritative answers and scoring.
-- A command-line authoring workflow to scaffold, validate, package, hash and inspect missions.
-- A runtime that validates and loads mission packages, serves assets, evaluates responses and persists attempts.
-- Server-side scoring, partial-credit evaluation where configured, completion tracking and idempotent submission handling.
-- A Docker Compose test deployment using FastAPI, SQLite and Caddy.
+> `difficulty` and `department` are recorded in documentation only and are intentionally excluded from `mission.yaml` to maintain strict Mission Package Contract v0.1 compatibility. Full details and the 10-department coverage matrix are maintained in [docs/mission-catalogue.md](docs/mission-catalogue.md).
 
-### Available missions
+| # | Mission ID | Title | Primary Department | Secondary Department | Difficulty | Interactions | Time |
+|---|---|---|---|---|---|---|---|
+| 1 | `spot-the-bait` | Spot the Bait | Operations | IT & InfoSec | Beginner | `inspect`, `single_choice` | 4 min |
+| 2 | `sort-the-signals` | Sort the Signals | Operations | Human Resources | Beginner | `drag_and_drop` | 3 min |
+| 3 | `the-unknown-usb` | The Unknown USB | IT & InfoSec | Operations | Beginner | `inspect`, `single_choice` | 4 min |
+| 4 | `the-wrong-recipient` | The Wrong Recipient | Risk & Compliance | Customer Service | Intermediate | `inspect`, `single_choice` | 4 min |
+| 5 | `was-that-really-you` | Was That Really You? | Finance & Treasury | Executive Management | Intermediate | `inspect`, `single_choice` (2 stages) | 4 min |
+| 6 | `fake-credit-alert-release` | Alert Received, Money Missing? | Branch & Agency Banking | Operations | Intermediate | `hotspot`, `single_choice` | 4 min |
+| 7 | `pos-agent-reversal-scam` | The Double-Debit Reversal | Branch & Agency Banking | Customer Service | Intermediate | `inspect`, `single_choice` (2 stages) | 5 min |
+| 8 | `bvn-nin-impersonation-call` | Verify Your BVN to Unblock | Customer Service | Risk & Compliance | Beginner | `hotspot`, `single_choice` | 4 min |
+| 9 | `ussd-authorisation-trap` | Dial to Cancel the Charge | IT & InfoSec | Customer Service | Intermediate | `inspect`, `single_choice` | 4 min |
+| 10 | `whatsapp-executive-rush` | MD on WhatsApp: Urgent Settlement | Executive Management | Finance & Treasury | Beginner | `hotspot`, `single_choice` | 4 min |
+| 11 | `vendor-account-switch` | Revised Supplier Bank Mandate | Procurement | Finance & Treasury | Intermediate | `inspect`, `single_choice` (2 stages) | 5 min |
+| 12 | `payroll-data-harvest` | Urgent HR Payroll Verification | Human Resources | Finance & Treasury | Intermediate | `drag_and_drop` | 5 min |
+| 13 | `fake-audit-compliance-notice` | Unscheduled Audit Data Demand | Internal Audit | Risk & Compliance | Advanced | `inspect`, `single_choice` | 5 min |
+| 14 | `internal-it-staff-impersonation` | The Head Office IT Upgrade Call | IT & InfoSec | Operations | Intermediate | `hotspot`, `single_choice` | 4 min |
+| 15 | `data-handling-channel-triage` | Where Does This File Belong? | Risk & Compliance | Internal Audit | Beginner | `drag_and_drop` | 4 min |
 
-The current mission set includes:
+## Configurable Challenge Frequency
 
-1. **Sort the Signals** — classify fictional messages using available evidence.
-2. **Spot the Bait** — investigate a suspicious bank notification and choose a safe response.
-3. **The Unknown USB** — assess an unattended removable device and select the safe response.
-4. **The Wrong Recipient** — respond to an accidental disclosure of customer information caused by email autocomplete.
-5. **Was That Really You?** — independently verify executive payment directives and counter Business Email Compromise (BEC).
+Administrators configure challenge delivery cadence without modifying any mission package files:
 
-Mission packages are stored under `examples/missions/`.
+- **Supported cadences:** `hourly`, `daily`, `weekly` (default), `monthly`, `quarterly`, `annually`.
+- **Where to configure:** Admin Console → **Settings → Organisation** (org default) or **Campaigns → New campaign / Schedule** (per-campaign override), or via `PATCH /api/operator/schedule-config` and `PATCH /api/operator/campaigns/:campaignId/schedule`.
+- **Safety guarantees:** Period boundaries honour the configured IANA timezone (e.g. `Africa/Lagos`), database constraints prevent duplicate assignments within the same period, and changing frequency updates only future unreleased assignments while preserving all completed history, attempts, scores, XP, and badges.
 
-## Mission authoring workflow
+See [docs/challenge-frequency.md](docs/challenge-frequency.md) for the complete specification.
 
-Mission content is added as a versioned package; the runtime does not require a new engine feature for every new mission.
+## Mission Authoring & Validation Workflow
 
-A typical package contains:
+Each mission package under `examples/missions/<mission-id>/` follows Contract v0.1:
 
 ```text
 mission-name/
-├── mission.yaml          # Player-facing mission content
-├── server.yaml           # Answers, scoring and server-only evaluation
-├── asset-manifest.yaml   # Declared mission assets
-├── assets/
-└── README.md
+├── mission.yaml          # Player-facing mission content (no scores, answers, or feedback)
+├── server.yaml           # Server-authoritative answers, scoring, and feedback
+├── asset-manifest.yaml   # Declared assets with SHA-256 checksums & provenance
+├── assets/               # Sanitized local vector/image assets
+└── README.md             # Scenario overview, departments, difficulty & asset notes
 ```
 
-Use the mission CLI from the repository root:
+### Supported CLI Commands
 
 ```bash
 # Scaffold a mission
 python -m tools.mission_cli new payment-approval
 
-# Validate a package
+# Validate a package (requires PyYAML and jsonschema in Python environment)
 python -m tools.mission_cli validate examples/missions/payment-approval --json
 
-# Package a mission
+# Package a mission archive
 python -m tools.mission_cli package examples/missions/payment-approval -o dist/payment-approval-1.0.0.zip --json
 
 # Inspect a package archive
 python -m tools.mission_cli inspect dist/payment-approval-1.0.0.zip --json
 ```
 
-Check `python -m tools.mission_cli --help` for the current command options. Keep correct answers, scoring rules and other authoritative evaluation data in `server.yaml`; they must not be exposed to the player before submission.
+> **Note on CLI commands:** `tools/mission_cli` supports `validate`, `hash`, `package`, `inspect`, and `new`. There is no interactive `preview` subcommand in the Python CLI. Automated end-to-end contract validation, payload hygiene checks, scheduler tests, and exhaustive path testing across all 15 missions are available via:
+>
+> ```bash
+> node server/verifyPhase1.mjs
+> node server/verifyExpansion.mjs
+> ```
 
 ### Runtime Dynamic Discovery
 
-The runtime supports **dynamic mission discovery** without restarting or recreating containers:
+The Node.js runtime dynamically inspects `examples/missions/` and validates/registers updated packages without restarting containers, while binding historical attempts to immutable snapshots in `package_snapshots`.
 
-- **Delivery to Host:** When a new mission package is merged on GitHub, pulling the changes onto the deployment host (`git pull origin main`) delivers the package files into `./examples/missions/`.
-- **Container Visibility:** The Docker Compose deployment mounts `./examples/missions:/app/examples/missions:ro` into the runtime container as a read-only bind mount.
-- **Automatic Detection:** Whenever a player opens or refreshes the Available Missions page in their browser, the frontend calls `GET /api/missions`. The runtime performs a sub-millisecond metadata fingerprint check across the missions directory. If changes or new packages are detected, they are validated and dynamically registered into the in-memory catalogue.
-- **Atomic Publication Best Practice:** To avoid partial reads during manual uploads, stage packages in a temporary folder and atomically move them into `examples/missions/` (`mv staging-dir examples/missions/new-mission`).
-- **Snapshot Stability & Persistence:** Older mission versions and historical attempts remain bound to their immutable canonical package hash in SQLite (`package_snapshots` table), ensuring active player sessions are never corrupted when newer mission versions are published.
-- **Conflict & Error Isolation:** Invalid packages are safely rejected and logged without interrupting running services; duplicate mission IDs are deterministically resolved by semver promotion or conflict rejection.
+## Technology & Deployment
 
-## Deployment
+- **Runtime:** Node.js 22 (built-in `node:sqlite` in WAL mode) + Express
+- **Frontends:** React + TypeScript + Vite + Tailwind CSS v4 (`/player/` and `/admin/`)
+- **Database Migrations:** Idempotent SQL migrations `runtime/migrations/001` through `019`
+- **Deployment Target:** Docker Compose behind Caddy at `https://play.baitcheck.io/` (see [docs/operations/deployment-and-recovery.md](docs/operations/deployment-and-recovery.md) and [deploy/README.md](deploy/README.md))
 
-BaitQuest is served via the AegisIntel Product Lab shared gateway:
+**Data preservation:** Do not run `docker compose down -v` for routine updates; doing so removes persistent SQLite volumes.
 
-- **HTTPS entry point:** `https://play.baitcheck.io/`
-- **Gateway:** shared Caddy instance (`aeg8-portal-caddy-1`), ports 80/443
-- **Runtime:** `baitquest-runtime` container, internal port 8000 (not published)
-- **Persistent storage:** named Docker volume `baitquest-data` (SQLite)
-- **Mission packages:** mounted read-only from `./examples/missions/` into `/app/examples/missions:ro`
-- **Network:** `baitquest-net` (external, shared with the gateway)
+## Licence & Contributing
 
-From the repository root on the deployment host:
-
-```bash
-docker compose config -q
-docker compose up -d --build runtime
-docker compose ps
-docker compose logs --tail=100 runtime
-```
-
-The runtime startup logs should show each successfully loaded mission. Verify the API at `/api/missions` and the health endpoint at `/health`.
-
-**Data preservation:** Do not use `docker compose down -v` for routine deployments. The `-v` option removes named volumes and can delete persisted player attempts and scores. Rebuild/recreate only the runtime service when updating mission content. Do not modify unrelated production services or their data.
-
-See [deployment-and-recovery.md](docs/operations/deployment-and-recovery.md) for full operational procedures and gateway change guidance.
-
-See [the deployment guide](deploy/README.md) for the current topology, access and operational details.
-
-## Current design direction and future work
-
-The longer-term product direction includes weekly missions, organisation-specific schedules and content packs, participation-focused progression, aliases on leaderboards, and privacy-conscious analytics. These are product goals, not all implemented runtime capabilities.
-
-Key areas still to be designed or implemented include:
-
-- Player and administrator authentication and organisation access controls.
-- Organisation setup, branding and administration.
-- Official weekly sessions, attempt eligibility and competition rules.
-- Mission discovery updates without requiring a runtime restart.
-- Trusted HTTPS and production deployment hardening.
-- Additional mission content and browser acceptance coverage.
-
-## Technology
-
-The current evaluation runtime uses:
-
-- Python 3.12
-- FastAPI / Uvicorn
-- SQLite for persistent attempt data
-- Docker Compose
-- Caddy as the browser-facing reverse proxy
-- YAML mission packages and the BaitQuest mission validator
-- Pytest-based automated tests
-
-The repository is licensed under the [Apache License 2.0](LICENSE). Mission content carries its own package-level licence declaration; check each mission's `mission.yaml` and README for its applicable terms.
-
-## Contributing
+The repository is licensed under the [Apache License 2.0](LICENSE). Mission content carries package-level `CC-BY-4.0` declarations in each package's `mission.yaml`, `asset-manifest.yaml`, and `README.md`.
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) before contributing.

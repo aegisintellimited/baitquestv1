@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Apex Trust Bank — Procurement &amp; Accounts Payable">
+  <rect width="960" height="600" fill="#0f172a" rx="16"/>
+  <rect x="20" y="20" width="920" height="560" fill="#1e293b" stroke="#334155" stroke-width="2" rx="12"/>
+  <rect x="20" y="20" width="920" height="64" fill="#111827" rx="12"/>
+  <rect x="20" y="68" width="920" height="16" fill="#111827"/>
+  <circle cx="48" cy="52" r="7" fill="#ef4444"/>
+  <circle cx="70" cy="52" r="7" fill="#f59e0b"/>
+  <circle cx="92" cy="52" r="7" fill="#10b981"/>
+  <text x="118" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">Apex Trust Bank — Procurement &amp; Accounts Payable</text>
+  <text x="118" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Vendor Invoice #VTS-2026-0884 · ATM Maintenance Contract (NGN 18,200,000)</text>
+  <rect x="740" y="36" width="180" height="30" fill="#0f2942" stroke="#38bdf8" stroke-width="1" rx="6"/>
+  <text x="830" y="56" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">VENDOR MANDATE</text>
+
+  <!-- Email Header -->
+  <rect x="44" y="102" width="872" height="122" fill="#0b1220" stroke="#f59e0b" stroke-width="1.5" rx="10"/>
+  <text x="66" y="130" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="13" font-weight="700">FROM: Accounts Receivable &lt;billing@vanguardtradesupply-ng.com&gt;</text>
+  <text x="66" y="154" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12">Registered Vendor Domain on File: vanguardtradesupply.com (MISMATCH)</text>
+  <text x="66" y="178" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13">SUBJECT: URGENT — Updated Bank Details for Invoice #VTS-2026-0884 (NGN 18,200,000)</text>
+  <text x="66" y="204" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Attachment: Vanguard_Revised_Bank_Mandate_Dec2026.pdf</text>
+
+  <!-- Left: Mandate Change Box -->
+  <rect x="44" y="242" width="466" height="316" fill="#172033" stroke="#ef4444" stroke-width="1.5" rx="10"/>
+  <text x="66" y="274" fill="#fca5a5" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Attached Revised Bank Mandate</text>
+  <text x="66" y="302" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">"Due to an ongoing tax reconciliation on our primary account,</text>
+  <text x="66" y="322" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">kindly remit today's NGN 18,200,000 invoice to our temporary</text>
+  <text x="66" y="342" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">settlement account below to avoid service interruption:"</text>
+
+  <rect x="66" y="362" width="422" height="104" fill="#2b1218" stroke="#ef4444" stroke-width="1" rx="8"/>
+  <text x="82" y="388" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12" font-weight="700">NEW BANK: Horizon Commercial Bank</text>
+  <text x="82" y="412" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="13" font-weight="700">NEW ACCT: 0987112234 (Vanguard Trade Desk Ltd)</text>
+  <text x="82" y="438" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Old Registered Acct: 0014887721 (First Meridian Bank)</text>
+  <text x="82" y="456" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Note subtle legal name change ("Desk" added)</text>
+
+  <text x="66" y="496" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Signed: "Finance Director" (Scanned JPEG stamp)</text>
+  <text x="66" y="520" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Request received 1 hour before scheduled payment batch.</text>
+
+  <!-- Right: Unverified Callback Note -->
+  <rect x="530" y="242" width="386" height="316" fill="#0b1220" stroke="#334155" stroke-width="1.5" rx="10"/>
+  <text x="552" y="274" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Verification Contact Details</text>
+
+  <rect x="552" y="296" width="342" height="114" fill="#1e1b2e" stroke="#a855f7" stroke-width="1.5" rx="8"/>
+  <text x="568" y="324" fill="#d8b4fe" font-family="ui-monospace, monospace" font-size="12" font-weight="700">IN EMAIL SIGNATURE (NEW NUMBER):</text>
+  <text x="568" y="350" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12">"For quick confirmation call our Finance</text>
+  <text x="568" y="370" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12">Lead directly on +234 708 555 0191 —</text>
+  <text x="568" y="390" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="12">our office landlines are under maintenance."</text>
+
+  <rect x="552" y="428" width="342" height="106" fill="#0f241f" stroke="#10b981" stroke-width="1" rx="8"/>
+  <text x="568" y="454" fill="#6ee7b7" font-family="ui-monospace, monospace" font-size="12" font-weight="700">VENDOR MASTER FILE (APPROVED):</text>
+  <text x="568" y="480" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">Domain: vanguardtradesupply.com</text>
+  <text x="568" y="502" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">Account Manager: +234 1 555 0104</text>
+  <text x="568" y="522" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Registered since 2023 · Dual-director change policy</text>
+
+</svg>

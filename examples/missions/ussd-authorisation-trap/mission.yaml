@@ -1,0 +1,82 @@
+content_schema_version: "0.1"
+id: ussd-authorisation-trap
+version: 1.0.0
+content_license: CC-BY-4.0
+title: Dial to Cancel the Charge
+description: Analyse a deceptive USSD string disguised as a "reversal reference
+  code" designed to authorise a ₦380,000 transfer.
+estimated_minutes: 4
+learning_objectives:
+  - Decode how malicious USSD dial strings embed transfer amounts and
+    beneficiary accounts as fake "cancellation codes"
+  - Recognise why entering a USSD PIN on a caller-dictated dial string
+    authorises an irreversible debit
+  - Use official bank hotlines or official mobile apps to verify and block
+    suspicious account activity
+start_scene_id: inspect-ussd-trap
+scenes:
+  - id: inspect-ussd-trap
+    type: investigation
+    title: The "Cancellation" USSD Code
+    body: You receive an urgent SMS and live phone call claiming a ₦380,000 debit is
+      about to leave your KoraRidge Microfinance Bank account. The caller warns
+      you not to open your banking app and tells you to dial
+      *774*2*380000*0148892014# and enter your USSD PIN within three minutes.
+      Inspect the evidence and decide what to do.
+    asset_id: ussd-trap-screen
+    interactions:
+      - id: identify-ussd-indicators
+        type: inspect
+        prompt: Select all three warning signs that expose this USSD call as an
+          authorised push-payment trap.
+        asset_id: ussd-trap-screen
+        response_required: true
+        hotspots:
+          - id: panic-sms-countdown
+            label: Unverified mobile SMS creating a 3-minute panic countdown and
+              discouraging checking the official app
+            region:
+              x: 7
+              y: 25
+              width: 40
+              height: 25
+          - id: disguised-ussd-transfer-syntax
+            label: Dial string *774*2*380000*0148892014# embeds a real NGN 380,000 transfer
+              to a 10-digit account
+            region:
+              x: 53
+              y: 26
+              width: 40
+              height: 24
+          - id: ussd-pin-authorisation-demand
+            label: Caller asks you to enter your 4-digit USSD transaction PIN, which
+              authorises the debit
+            region:
+              x: 53
+              y: 54
+              width: 40
+              height: 22
+      - id: choose-ussd-action
+        type: single_choice
+        prompt: What is the safest action to take right now?
+        response_required: true
+        options:
+          - id: dial-code-stop-before-pin
+            label: Dial the USSD string just to check what name pops up, then stay on the
+              line with the caller
+          - id: hang-up-check-official-app
+            label: Hang up immediately without dialling the code, check your account
+              directly in the official banking app or via the bank’s published
+              hotline, and report the scam number
+          - id: dial-with-wrong-pin
+            label: Dial the code and enter an incorrect PIN three times to confuse the
+              fraudster
+          - id: ask-caller-account-balance
+            label: Ask the caller to state your exact account balance before you agree to
+              dial the code
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: USSD Trap Neutralised
+    body: Your choices have been recorded. Review the feedback to remember how USSD
+      transfer strings are abused in phone scams.

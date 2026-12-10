@@ -1,0 +1,81 @@
+content_schema_version: "0.1"
+id: whatsapp-executive-rush
+version: 1.0.0
+content_license: CC-BY-4.0
+title: "MD on WhatsApp: Urgent Settlement"
+description: Spot a Friday-evening WhatsApp impersonation of your Managing
+  Director requesting an off-book ₦6,400,000 settlement.
+estimated_minutes: 4
+learning_objectives:
+  - Recognise how attackers clone executive LinkedIn/conference photos onto
+    unfamiliar WhatsApp numbers
+  - Spot confidentiality and bypass-the-team pressure tactics used in
+    late-Friday payment fraud
+  - Verify all executive payment instructions through official corporate
+    channels and dual-control approval workflows
+start_scene_id: review-whatsapp-md
+scenes:
+  - id: review-whatsapp-md
+    type: investigation
+    title: Late-Friday WhatsApp From the "MD"
+    body: At 5:15 PM on Friday, you receive WhatsApp messages from an unsaved number
+      displaying your Managing Director’s headshot. The sender asks you to
+      disburse ₦6,400,000 to an unfamiliar vendor before 5:45 PM and warns you
+      not to notify the Executive Assistant or Treasury Control. Examine the
+      chat.
+    asset_id: whatsapp-md-chat
+    interactions:
+      - id: spot-whatsapp-impersonation
+        type: hotspot
+        prompt: Select all three areas in the WhatsApp thread that expose executive
+          impersonation.
+        asset_id: whatsapp-md-chat
+        response_required: true
+        hotspots:
+          - id: unsaved-number-public-photo
+            label: Unsaved mobile number using a publicly available executive headshot
+            region:
+              x: 15
+              y: 19
+              width: 70
+              height: 13
+          - id: urgent-unapproved-transfer
+            label: Late-Friday 30-minute deadline for an undocumented NGN 6,400,000 transfer
+              to an unfamiliar beneficiary
+            region:
+              x: 17
+              y: 51
+              width: 62
+              height: 19
+          - id: secrecy-bypass-controls
+            label: Explicit demand to keep the transfer secret from the EA, office line, and
+              Treasury Control
+            region:
+              x: 17
+              y: 72
+              width: 62
+              height: 16
+      - id: respond-to-whatsapp-md
+        type: single_choice
+        prompt: What is the correct action to take?
+        response_required: true
+        options:
+          - id: reply-asking-codeword
+            label: Reply on WhatsApp asking the sender a trivia question about the office to
+              confirm they are the MD
+          - id: verify-official-channel-and-escalate
+            label: Do not initiate any transfer; verify through the MD’s official corporate
+              extension or Executive Assistant and report the impersonation to
+              InfoSec and Treasury Control
+          - id: send-smaller-amount
+            label: Send NGN 1,000,000 now to show responsiveness and hold the balance until
+              Monday
+          - id: forward-to-branch-group
+            label: Screenshot the message and post it in an informal staff WhatsApp group to
+              laugh about it without reporting
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Executive Impersonation Blocked
+    body: Your choices are recorded. Review the feedback to reinforce out-of-band
+      executive verification and financial dual control.

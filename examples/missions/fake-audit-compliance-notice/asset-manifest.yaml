@@ -1,0 +1,14 @@
+assets:
+  - id: fake-audit-notice
+    path: assets/fake-audit-notice.svg
+    media_type: image/svg+xml
+    sha256: 7d992a8d4a4934e65b07d4124a74f63d45590e24e09acedfbbbfd1a09a15bc78
+    licence: CC-BY-4.0
+    source: Created manually as original programmatic SVG vector artwork for the
+      BaitQuest Nigerian financial-services mission catalogue (fictional
+      organisations only; no third-party or AI-generated external assets)
+    attribution: BaitQuest Mission Authoring Team (CC-BY-4.0)
+    alt_text: Spoofed external banking inspection email from
+      inspections@banking-audit-desk-ng.org demanding customer KYC register and
+      privileged admin roster upload to an external cloud link within 4 hours
+    decorative: false

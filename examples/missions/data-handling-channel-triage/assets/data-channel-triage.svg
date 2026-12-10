@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Apex Trust Bank — Data Governance &amp; Channel Triage">
+  <rect width="960" height="600" fill="#0f172a" rx="16"/>
+  <rect x="20" y="20" width="920" height="560" fill="#1e293b" stroke="#334155" stroke-width="2" rx="12"/>
+  <rect x="20" y="20" width="920" height="64" fill="#111827" rx="12"/>
+  <rect x="20" y="68" width="920" height="16" fill="#111827"/>
+  <circle cx="48" cy="52" r="7" fill="#ef4444"/>
+  <circle cx="70" cy="52" r="7" fill="#f59e0b"/>
+  <circle cx="92" cy="52" r="7" fill="#10b981"/>
+  <text x="118" y="48" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="700">Apex Trust Bank — Data Governance &amp; Channel Triage</text>
+  <text x="118" y="68" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="12">Everyday Information Handling · Lagos &amp; Abuja Operations</text>
+  <rect x="740" y="36" width="180" height="30" fill="#0f2942" stroke="#38bdf8" stroke-width="1" rx="6"/>
+  <text x="830" y="56" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">DATA GOVERNANCE</text>
+
+  <!-- 4 Workplace Action Cards -->
+  <rect x="44" y="106" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="64" y="136" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ACTION 1 · PERSONAL WHATSAPP FORWARD</text>
+  <text x="64" y="166" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Customer NIN &amp; BVN Slip Photos on Personal Chat</text>
+  <text x="64" y="194" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">A relationship officer photographs a customer’s NIN slip</text>
+  <text x="64" y="214" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">and BVN printout on their personal phone and forwards</text>
+  <text x="64" y="234" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">them to a branch WhatsApp group to speed up onboarding.</text>
+  <text x="64" y="286" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Data class: Confidential Customer PII</text>
+
+  <rect x="492" y="106" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="512" y="136" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ACTION 2 · PUBLIC AI CHATBOT PROMPT</text>
+  <text x="512" y="166" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Pasting Unredacted Credit Memo into Public AI</text>
+  <text x="512" y="194" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">An analyst pastes a confidential corporate borrower’s</text>
+  <text x="512" y="214" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">account numbers, collateral valuations, and director</text>
+  <text x="512" y="234" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">names into a free public AI website to draft a summary.</text>
+  <text x="512" y="286" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Data class: Restricted Credit &amp; Client Data</text>
+
+  <rect x="44" y="340" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="64" y="370" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ACTION 3 · ENCRYPTED INTERNAL DMS</text>
+  <text x="64" y="400" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Role-Restricted KYC Upload in Approved Portal</text>
+  <text x="64" y="428" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">An operations officer scans onboarding forms directly</text>
+  <text x="64" y="448" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">into the bank’s encrypted Document Management System</text>
+  <text x="64" y="468" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">with access restricted strictly to the KYC Review group.</text>
+  <text x="64" y="520" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Audit-logged · Role-based least privilege</text>
+
+  <rect x="492" y="340" width="424" height="212" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5" rx="10"/>
+  <text x="512" y="370" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">ACTION 4 · PUBLIC PRODUCT BROCHURE</text>
+  <text x="512" y="400" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Sharing Approved Retail Savings Tariff PDF</text>
+  <text x="512" y="428" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">A customer service agent emails the bank’s published,</text>
+  <text x="512" y="448" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">marketing-approved public savings account tariff guide</text>
+  <text x="512" y="468" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">(already live on the bank website) to a prospective client.</text>
+  <text x="512" y="520" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Data class: Public · Approved for distribution</text>
+
+</svg>

@@ -1,0 +1,79 @@
+content_schema_version: "0.1"
+id: internal-it-staff-impersonation
+version: 1.0.0
+content_license: CC-BY-4.0
+title: The Head Office IT Upgrade Call
+description: Defend a branch workstation against an attacker posing as Head
+  Office IT Support requesting remote-access software and your MFA token.
+estimated_minutes: 4
+learning_objectives:
+  - Spot unverified internal IT support requests that lack an official Service
+    Desk ticket number
+  - Recognise the danger of installing remote-administration tools from external
+    lookalike URLs
+  - Protect hardware token and 6-digit MFA codes strictly—legitimate IT staff
+    never ask for them
+start_scene_id: investigate-it-call
+scenes:
+  - id: investigate-it-call
+    type: investigation
+    title: Unsolicited "Core Banking IT" Patch
+    body: During peak branch hours in Port Harcourt, an unverified caller claiming
+      to be "Tunde from Head Office Core Banking IT" pings you to download a
+      remote-support executable from an external domain and read out your
+      6-digit hardware token code. Inspect the chat window and choose your
+      response.
+    asset_id: it-impersonation-chat
+    interactions:
+      - id: spot-it-impersonation-clues
+        type: hotspot
+        prompt: Select all three areas on the workstation screen that reveal this IT
+          support call is an attack.
+        asset_id: it-impersonation-chat
+        response_required: true
+        hotspots:
+          - id: external-guest-no-ticket
+            label: External/unverified guest tag, withheld phone ID, and no logged IT
+              Service Desk ticket
+            region:
+              x: 7
+              y: 20
+              width: 86
+              height: 14
+          - id: unapproved-remote-exe
+            label: External lookalike download link (.net .exe) telling you to bypass
+              endpoint warnings
+            region:
+              x: 7
+              y: 36
+              width: 86
+              height: 21
+          - id: mfa-token-harvest
+            label: Direct demand to read out your 6-digit Core Banking hardware token / MFA
+              code
+            region:
+              x: 7
+              y: 59
+              width: 86
+              height: 19
+      - id: choose-it-response
+        type: single_choice
+        prompt: What should you do right away?
+        response_required: true
+        options:
+          - id: install-tool-keep-token
+            label: Install the remote tool so they can check the queue, but refuse to share
+              your hardware token
+          - id: refuse-verify-service-desk
+            label: Refuse both the download and MFA code, end the call, verify independently
+              with the official IT Service Desk, and report the impersonation to
+              InfoSec
+          - id: ask-colleague-to-test-link
+            label: Forward the download link to a branch colleague to see if their
+              workstation opens it cleanly
+    next_scene_id: mission-complete
+  - id: mission-complete
+    type: terminal
+    title: Workstation & Credentials Secured
+    body: Your choices have been recorded. Review the feedback to maintain strict
+      zero-trust habits against IT support impersonation.

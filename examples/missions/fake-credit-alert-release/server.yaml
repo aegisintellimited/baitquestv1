@@ -1,0 +1,42 @@
+mission_id: fake-credit-alert-release
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  spot-fake-alert-clues:
+    response_type: hotspot_ids
+    scoring:
+      mode: hotspot_selection
+      points: 45
+      required_evidence_ids:
+        - unofficial-sender-id
+        - altered-sms-balance
+        - core-ledger-zero-inflow
+      partial_credit:
+        enabled: true
+        points_per_required_item: 15
+    feedback:
+      correct: Excellent eye. The unofficial mobile sender number, mismatched
+        timestamp/balance math, and zero settled inflow on the live core ledger
+        together confirm a fabricated credit alert.
+      partial: "You caught part of the deception, but check all three clues: the
+        unofficial sender number, the impossible balance/timestamp on the SMS,
+        and the live ledger showing NGN 0.00 inflow."
+      incorrect: Review the sender line, SMS balance/timestamp math, and live
+        settlement screen. Fraudsters routinely use fake-alert apps to mimic
+        bank SMS formats.
+  decide-voucher-release:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 55
+      correct_option_id: hold-until-ledger-settles
+    feedback:
+      correct: Correct. Never release goods, cash, or vouchers based on customer-shown
+        SMS alerts or screenshots. Cleared settlement in the authoritative core
+        ledger is mandatory, and suspected fake alerts must be escalated.
+      incorrect: Unsafe. Releasing even partial value—or relying on screenshots, ID
+        copies, or WhatsApp receipts—results in direct financial loss when no
+        real funds were ever settled.

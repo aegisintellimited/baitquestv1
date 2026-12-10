@@ -1,0 +1,13 @@
+assets:
+  - id: pos-reversal-evidence
+    path: assets/pos-reversal-evidence.svg
+    media_type: image/svg+xml
+    sha256: 98a46ffe257bc17b94b3414811d914ab6fcb657c1f9a7cea260a482173c2b06b
+    licence: CC-BY-4.0
+    source: Created manually as original programmatic SVG vector artwork for the
+      BaitQuest Nigerian financial-services mission catalogue (fictional
+      organisations only; no third-party or AI-generated external assets)
+    attribution: BaitQuest Mission Authoring Team (CC-BY-4.0)
+    alt_text: POS receipt showing Declined Issuer Timeout next to a phone call log
+      from an unverified mobile number requesting a POS supervisor override code
+    decorative: false

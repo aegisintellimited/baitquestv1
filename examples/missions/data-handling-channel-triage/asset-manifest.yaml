@@ -1,0 +1,15 @@
+assets:
+  - id: data-channel-triage
+    path: assets/data-channel-triage.svg
+    media_type: image/svg+xml
+    sha256: 5159e53856813560fd061a8604c58f3825017b2b217bcdf2fa8a3c41be13631e
+    licence: CC-BY-4.0
+    source: Created manually as original programmatic SVG vector artwork for the
+      BaitQuest Nigerian financial-services mission catalogue (fictional
+      organisations only; no third-party or AI-generated external assets)
+    attribution: BaitQuest Mission Authoring Team (CC-BY-4.0)
+    alt_text: "Workplace data classification board showing four daily actions:
+      sending customer NIN/BVN photos over personal WhatsApp, pasting an
+      unredacted loan schedule into a public AI chatbot, uploading KYC files to
+      the encrypted internal DMS, and sharing a public retail tariff brochure"
+    decorative: false

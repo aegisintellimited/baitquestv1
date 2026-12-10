@@ -1,0 +1,41 @@
+mission_id: bvn-nin-impersonation-call
+mission_version: 1.0.0
+scoring:
+  max_raw_score: 100
+  normalization: linear_to_100
+  unanswered_policy: zero_for_interaction
+interactions:
+  flag-kyc-scam-areas:
+    response_type: hotspot_ids
+    scoring:
+      mode: hotspot_selection
+      points: 40
+      required_evidence_ids:
+        - unverified-whatsapp-channel
+        - bvn-nin-otp-demand
+      partial_credit:
+        enabled: true
+        points_per_required_item: 20
+    feedback:
+      correct: Well spotted. Off-channel WhatsApp escalations without a CRM
+        ticket—combined with requests for BVN, NIN copies, and live OTPs—are
+        clear signs of account-takeover social engineering.
+      partial: You spotted one indicator. Make sure to check both the unverified
+        personal WhatsApp channel (no CRM ticket) and the illicit request for
+        BVN, NIN, and live OTP.
+      incorrect: Inspect both the sender header (personal WhatsApp, no CRM ticket) and
+        the message body (demanding BVN, NIN, and a live OTP).
+  choose-kyc-response:
+    response_type: option_id
+    scoring:
+      mode: single_correct
+      points: 60
+      correct_option_id: refuse-verify-via-crm-report
+    feedback:
+      correct: Correct. Customer BVN/NIN records must stay inside authorised bank
+        systems, live OTPs must never be solicited or forwarded, and any
+        internal escalation must be verified through official corporate
+        directories and reported to InfoSec.
+      incorrect: Unsafe. Sharing BVN/NIN over personal WhatsApp, trusting a photo of a
+        staff ID sent by the attacker, or soliciting a customer’s OTP directly
+        enables account takeover and data leakage.

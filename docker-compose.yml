@@ -10,8 +10,13 @@ services:
     security_opt:
       - "no-new-privileges:true"
     environment:
-      - BAITQUEST_ENV=${BAITQUEST_ENV:-development}
-      - BAITQUEST_OPERATOR_API_KEY=${BAITQUEST_OPERATOR_API_KEY:-dev-operator-key-insecure}
+      - PORT=8000
+      - NODE_ENV=production
+      - APP_URL=${APP_URL:-https://play.baitcheck.io}
+      - BAITQUEST_DOMAIN=${BAITQUEST_DOMAIN:-}
+      - BAITQUEST_ENV=${BAITQUEST_ENV:-production}
+      - BAITQUEST_SESSION_SECRET=${BAITQUEST_SESSION_SECRET:?BAITQUEST_SESSION_SECRET must be set (min 32 random chars)}
+      - BAITQUEST_OPERATOR_API_KEY=${BAITQUEST_OPERATOR_API_KEY:-}
       - BAITQUEST_DB_PATH=${BAITQUEST_DB_PATH:-/app/runtime/data/baitquest.db}
       - BAITQUEST_BACKUP_DIR=${BAITQUEST_BACKUP_DIR:-/app/runtime/data/backups}
       - BAITQUEST_MISSIONS_DIR=${BAITQUEST_MISSIONS_DIR:-/app/examples/missions}
@@ -19,8 +24,6 @@ services:
       - BAITQUEST_OIDC_GOOGLE_CLIENT_ID=${BAITQUEST_OIDC_GOOGLE_CLIENT_ID:-}
       - BAITQUEST_OIDC_GOOGLE_CLIENT_SECRET=${BAITQUEST_OIDC_GOOGLE_CLIENT_SECRET:-}
       - BAITQUEST_OIDC_GOOGLE_REDIRECT_URI=${BAITQUEST_OIDC_GOOGLE_REDIRECT_URI:-}
-      - BAITQUEST_SESSION_SECRET=${BAITQUEST_SESSION_SECRET:-}
-      - PYTHONUNBUFFERED=1
     volumes:
       - baitquest-data:/app/runtime/data
       - ./examples/missions:/app/examples/missions:ro
@@ -37,17 +40,14 @@ services:
           cpus: "0.25"
           memory: 256M
     healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').getcode() == 200 else 1)\""]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 5s
 
-# The standalone BaitQuest Caddy service (port 8080) was retired when public
-# ingress was migrated to the shared AegisIntel Product Lab gateway
-# (aeg8-portal-caddy-1). HTTPS is now served at https://play.baitcheck.io/
-# via the shared gateway. The runtime remains reachable on baitquest-net.
-# See aeg8-portal/docs/GATEWAY_OPERATIONS.md for gateway operations.
+# Public HTTPS ingress is served via the shared gateway on baitquest-net
+# (e.g. https://play.baitcheck.io/ -> runtime:8000). Never run `docker compose down -v`.
 
 networks:
   baitquest-net:
@@ -57,7 +57,3 @@ networks:
 volumes:
   baitquest-data:
     name: baitquest-data
-# caddy-data and caddy-config volumes were created by the retired standalone
-# Caddy service. They are preserved on the host for the retention window
-# documented in docs/operations/deployment-and-recovery.md and may be
-# removed once that window has elapsed.
